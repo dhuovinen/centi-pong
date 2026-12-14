@@ -1,5 +1,7 @@
 # CENTIPONG — 1984 Arcade Edition
 
+**Play Live:** https://dhuovinen.github.io/centi-pong/
+
 **CentiPong** is a self-contained, single-page HTML5 arcade game that mashes up **Atari Centipede** and **Pong** with two live-switchable 1980s visual editions, synthesized Web Audio arcade SFX, CRT scanlines, and escalating waves — zero external dependencies required.
 
 ---
