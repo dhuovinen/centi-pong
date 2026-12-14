@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
+  <title>CENTIPONG — 1980s Arcade Mashup</title>
+  <style>
+    :root {
+      --bg-void: #05030a;
+      --cabinet-dark: #110c1c;
+      --cabinet-edge: #261c3d;
+      --neon-cyan: #00f5ff;
+      --neon-magenta: #ff2ef5;
+      --neon-lime: #39ff14;
+      --neon-amber: #ffbe0b;
+      --neon-orange: #ff4d00;
+      --neon-red: #ff1744;
+      --text-main: #f4f7ff;
+      --text-dim: #9aa0c4;
+      --font-arcade: "Courier New", "Lucida Console", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 0%, #1d1138 0%, #090514 48%, #040208 100%);
+      color: var(--text-main);
+      font-family: var(--font-arcade);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* Arcade Cabinet Frame */
+    .cabinet {
+      position: relative;
+      width: min(100%, 700px);
+      background: linear-gradient(180deg, #1b132e 0%, #0d0918 100%);
+      border: 3px solid #352757;
+      border-radius: 18px;
+      padding: 14px 16px 14px;
+      box-shadow:
+        0 0 0 2px #090512,
+        0 0 35px rgba(0, 245, 255, 0.14),
+        0 0 70px rgba(255, 46, 245, 0.12),
+        0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Marquee Header */
+    .marquee {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 6px 12px 10px;
+      border-bottom: 2px solid rgba(0, 245, 255, 0.25);
+      margin-bottom: 10px;
+    }
+
+    .marquee-brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .marquee-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .version-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .version-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(0, 245, 255, 0.45);
+    }
+
+    .version-select {
+      font-family: var(--font-arcade);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      background: #120b24;
+      border: 1px solid rgba(0, 245, 255, 0.55);
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.2);
+    }
+
+    .version-select:hover {
+      border-color: var(--neon-magenta);
+      box-shadow: 0 0 12px rgba(255, 46, 245, 0.35);
+    }
+
+    .version-select:focus-visible {
+      outline: 2px solid var(--neon-amber);
+      outline-offset: 2px;
+    }
+
+    .marquee-title {
+      font-size: clamp(1.35rem, 4vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--neon-lime) 0%, var(--neon-cyan) 48%, var(--neon-magenta) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.45));
+    }
+
+    .marquee-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--neon-amber);
+      border: 1px solid rgba(255, 190, 11, 0.5);
+      background: rgba(255, 190, 11, 0.08);
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-shadow: 0 0 8px rgba(255, 190, 11, 0.6);
+      white-space: nowrap;
+    }
+
+    /* Vector Grid (Asteroids / Tank Command 2D) Cabinet Theme */
+    body[data-version="vector"] {
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(224, 52, 184, 0.32) 0%, rgba(28, 10, 56, 0.9) 38%, #040310 78%);
+    }
+
+    body[data-version="vector"] .cabinet {
+      background: linear-gradient(180deg, #0c0720 0%, #050817 100%);
+      border-color: #2f7ec4;
+      box-shadow:
+        0 0 0 1px #060412,
+        0 0 32px rgba(56, 214, 255, 0.25),
+        0 0 70px rgba(255, 58, 212, 0.2),
+        0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    body[data-version="vector"] .marquee {
+      border-bottom-color: rgba(56, 214, 255, 0.45);
+    }
+
+    body[data-version="vector"] .marquee-title {
+      background: linear-gradient(90deg, #8ef6ff 0%, #38d6ff 45%, #ff5ce1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 12px rgba(56, 214, 255, 0.65));
+    }
+
+    body[data-version="vector"] .marquee-badge {
+      color: #ff8df0;
+      border-color: rgba(255, 92, 225, 0.6);
+      background: rgba(255, 58, 212, 0.12);
+      text-shadow: 0 0 10px rgba(255, 58, 212, 0.7);
+    }
+
+    body[data-version="vector"] .hud {
+      background: rgba(4, 7, 22, 0.92);
+      border-color: rgba(56, 214, 255, 0.45);
+      box-shadow: inset 0 0 16px rgba(56, 214, 255, 0.12);
+    }
+
+    body[data-version="vector"] .hud-wave {
+      color: #7ef3ff;
+      text-shadow: 0 0 10px rgba(56, 214, 255, 0.75);
+    }
+
+    body[data-version="vector"] .life-pip {
+      background: transparent;
+      border: 1.5px solid #5ef2ff;
+      border-radius: 1px;
+      box-shadow: 0 0 8px rgba(56, 214, 255, 0.85), inset 0 0 4px rgba(56, 214, 255, 0.45);
+    }
+
+    body[data-version="vector"] .life-pip.lost {
+      border-color: rgba(126, 243, 255, 0.16);
+      box-shadow: none;
+    }
+
+    body[data-version="vector"] .screen-bezel {
+      border-color: #1c4e7c;
+      box-shadow:
+        inset 0 0 24px rgba(56, 214, 255, 0.14),
+        0 0 0 1px rgba(255, 92, 225, 0.35);
+    }
+
+    body[data-version="vector"] .dot.centi {
+      background: transparent;
+      border: 2px solid #5ef2ff;
+      border-radius: 2px;
+      box-shadow: 0 0 8px #38d6ff;
+    }
+
+    body[data-version="vector"] .dot.egg {
+      background: transparent;
+      border: 2px solid #ff3ad4;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px #ff3ad4;
+    }
+
+    body[data-version="vector"] .dot.cracked {
+      background: transparent;
+      border: 2px dashed #ffe066;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px #ff2a6d;
+    }
+
+    body[data-version="vector"] .arcade-btn {
+      color: #e8ffff;
+      background: linear-gradient(180deg, rgba(56, 214, 255, 0.25) 0%, rgba(255, 58, 212, 0.28) 100%);
+      border: 2px solid #5ef2ff;
+      box-shadow: 0 0 18px rgba(56, 214, 255, 0.55), inset 0 0 12px rgba(255, 58, 212, 0.35);
+    }
+
+    /* HUD Strip */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: rgba(5, 3, 12, 0.85);
+      border: 1px solid rgba(0, 245, 255, 0.28);
+      border-radius: 8px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75);
+    }
+
+    .hud-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .hud-value {
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-score { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0, 245, 255, 0.6); }
+    .hud-hi { color: var(--neon-magenta); text-shadow: 0 0 10px rgba(255, 46, 245, 0.6); }
+    .hud-wave { color: var(--neon-lime); text-shadow: 0 0 10px rgba(57, 255, 20, 0.6); }
+    .hud-lives {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 24px;
+    }
+
+    .life-pip {
+      display: inline-block;
+      width: 18px;
+      height: 8px;
+      border-radius: 3px;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 8px var(--neon-cyan), 0 -3px 0 -1px #ffffff;
+      position: relative;
+    }
+
+    .life-pip.lost {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* CRT Screen Bezel */
+    .screen-bezel {
+      position: relative;
+      width: min(100%, calc(min(68dvh, 760px) * 640 / 760));
+      aspect-ratio: 640 / 760;
+      margin: 0 auto;
+      background: #020108;
+      border-radius: 12px;
+      border: 3px solid #090612;
+      box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(0, 245, 255, 0.25);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Toggleable CRT Scanlines & Vignette */
+    .crt-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.26) 0px,
+          rgba(0, 0, 0, 0.26) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(
+          ellipse at center,
+          transparent 62%,
+          rgba(0, 0, 0, 0.45) 100%
+        );
+      opacity: 1;
+      transition: opacity 0.2s ease;
+      z-index: 4;
+    }
+
+    .crt-overlay.off {
+      opacity: 0;
+    }
+
+    /* Screen Overlays (Title / Wave Clear / Game Over / Pause) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(5, 3, 14, 0.84);
+      backdrop-filter: blur(2px);
+      gap: 14px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay-title {
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-shadow: 0 0 16px currentColor;
+    }
+
+    .overlay-title.cyan { color: var(--neon-cyan); }
+    .overlay-title.lime { color: var(--neon-lime); }
+    .overlay-title.red { color: var(--neon-red); }
+    .overlay-title.amber { color: var(--neon-amber); }
+
+    .overlay-sub {
+      font-size: 0.9rem;
+      color: #d7dcf5;
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      width: 100%;
+      max-width: 450px;
+      background: rgba(14, 10, 30, 0.9);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #cfd6f7;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .dot.centi { background: var(--neon-lime); box-shadow: 0 0 8px var(--neon-lime); }
+    .dot.egg { background: var(--neon-magenta); box-shadow: 0 0 8px var(--neon-magenta); }
+    .dot.cracked {
+      background: var(--neon-orange);
+      box-shadow: 0 0 8px var(--neon-orange);
+      border: 1px dashed #fff59d;
+    }
+    .dot.hatch { background: var(--neon-amber); box-shadow: 0 0 8px var(--neon-amber); }
+
+    .arcade-btn {
+      font-family: var(--font-arcade);
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #06030f;
+      background: linear-gradient(180deg, #5ffbff 0%, #00c8ff 100%);
+      border: none;
+      border-radius: 6px;
+      padding: 11px 24px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.65), 0 4px 0 #006f8f;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    .arcade-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .arcade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 12px rgba(0, 245, 255, 0.55), 0 2px 0 #006f8f;
+    }
+
+    .arcade-btn:focus-visible,
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--neon-amber);
+      outline-offset: 2px;
+    }
+
+    .blink {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--neon-amber);
+      animation: arcadeBlink 1.1s steps(2, start) infinite;
+    }
+
+    @keyframes arcadeBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blink { animation: none; }
+    }
+
+    /* Footer Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .controls-hint kbd {
+      background: #1b1530;
+      border: 1px solid #3c2f66;
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.7rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-arcade);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      background: #19122e;
+      border: 1px solid #3f306b;
+      border-radius: 5px;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 8px rgba(0, 245, 255, 0.25);
+    }
+
+    .ctrl-btn:hover {
+      background: #231942;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body data-version="vector">
+  <main class="cabinet" aria-label="CentiPong Arcade Cabinet">
+    <header class="marquee">
+      <div class="marquee-brand">
+        <h1 class="marquee-title">CENTIPONG</h1>
+        <span class="marquee-badge">1984 ARCADE EDITION</span>
+      </div>
+      <div class="marquee-meta">
+        <div class="version-picker">
+          <label class="version-label" for="versionSelect">VERSION</label>
+          <select class="version-select" id="versionSelect" aria-label="Select game visual version">
+            <option value="vector">Vector Grid</option>
+            <option value="neon">Arcade Neon</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Game Status">
+      <div class="hud-cell">
+        <span class="hud-label">1UP SCORE</span>
+        <span class="hud-value hud-score" id="hudScore">000000</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">HI-SCORE</span>
+        <span class="hud-value hud-hi" id="hudHiScore">000000</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">WAVE</span>
+        <span class="hud-value hud-wave" id="hudWave">01</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">LIVES</span>
+        <div class="hud-lives" id="hudLives" aria-label="3 lives remaining"></div>
+      </div>
+    </section>
+
+    <div class="screen-bezel" id="screenBezel">
+      <canvas id="gameCanvas" width="640" height="760" aria-label="CentiPong Playfield"></canvas>
+      <div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
+
+      <!-- Title / Attract Overlay -->
+      <div class="overlay" id="overlayTitle">
+        <div class="overlay-title cyan">CENTIPONG</div>
+        <p class="overlay-sub">
+          Split the neon centipede into Pong-bouncing eggs, crack them on your paddle, and blast them before they hatch!
+        </p>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot centi"></span>
+            <span><strong>Centipede:</strong> Shoot to split; tail reverses. Don't let it reach your paddle!</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot egg"></span>
+            <span><strong>Intact Egg:</strong> Shot &amp; solo segments turn into Pong balls. Armored vs. lasers!</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot cracked"></span>
+            <span><strong>Cracked Egg:</strong> Bounce on paddle to crack, then shoot to destroy!</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot hatch"></span>
+            <span><strong>Bottom Wrap:</strong> Missed eggs cost no life, but hatch a 3-segment centipede at top!</span>
+          </div>
+        </div>
+        <button class="arcade-btn" id="btnStart" type="button">INSERT COIN / START</button>
+        <div class="blink">PRESS SPACE OR CLICK TO PLAY</div>
+      </div>
+
+      <!-- Wave Clear / Win Overlay -->
+      <div class="overlay hidden" id="overlayWaveClear">
+        <div class="overlay-title lime" id="waveClearHeading">WAVE 01 CLEARED!</div>
+        <p class="overlay-sub" id="waveClearSummary">All centipede segments and eggs destroyed!</p>
+        <button class="arcade-btn" id="btnNextWave" type="button">NEXT WAVE</button>
+        <div class="blink">PRESS SPACE FOR NEXT WAVE</div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="overlayGameOver">
+        <div class="overlay-title red">GAME OVER</div>
+        <p class="overlay-sub" id="gameOverSummary">Final Score: 0</p>
+        <button class="arcade-btn" id="btnRestart" type="button">PLAY AGAIN</button>
+        <div class="blink">PRESS SPACE TO RETRY</div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="overlayPause">
+        <div class="overlay-title amber">PAUSED</div>
+        <p class="overlay-sub">Take a breather, arcade ace.</p>
+        <button class="arcade-btn" id="btnResume" type="button">RESUME</button>
+      </div>
+    </div>
+
+    <footer class="controls-bar">
+      <div class="controls-hint">
+        <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> or <strong>Mouse</strong>: Move &nbsp;•&nbsp;
+        <kbd>Space</kbd> / <strong>Click</strong>: Fire &nbsp;•&nbsp;
+        <kbd>P</kbd>: Pause
+      </div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="btnSound" type="button" aria-pressed="true">SFX: ON</button>
+        <button class="ctrl-btn" id="btnCrt" type="button" aria-pressed="true">CRT: ON</button>
+        <button class="ctrl-btn" id="btnPause" type="button" aria-pressed="false">PAUSE</button>
+      </div>
+    </footer>
+
+    <div class="sr-only" id="ariaAnnouncer" aria-live="polite"></div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+       * 1. PURE GAME ENGINE (Deterministic & Testable)
+       * ========================================================================= */
+      const CONFIG = Object.freeze({
+        WIDTH: 640,
+        HEIGHT: 760,
+        TOP_BOUND: 26,
+        ROW_HEIGHT: 28,
+        DROP_PER_BOUNCE: 14, // 0.5 row units per wall bounce (classic Atari Centipede)
+        SEG_RADIUS: 11,
+        SEG_SPACING: 22,
+        WALL_MARGIN: 15,
+        PADDLE_Y: 706,
+        PADDLE_WIDTH: 98,
+        PADDLE_HEIGHT: 14,
+        PADDLE_SPEED: 460,
+        BULLET_SPEED: 660,
+        BULLET_RADIUS: 4,
+        FIRE_COOLDOWN: 0.16,
+        MAX_BULLETS: 6,
+        EGG_RADIUS: 11,
+        EGG_BASE_SPEED: 235,
+        INITIAL_LIVES: 3,
+        INITIAL_SEGMENTS: 10,
+        SEGMENTS_PER_WAVE: 2,
+        MAX_WAVE_SEGMENTS: 20,
+        HATCH_SEGMENTS: 3,
+        CENTIPEDE_BASE_SPEED: 140,
+        CENTIPEDE_SPEED_STEP: 18,
+        CENTIPEDE_MAX_SPEED: 285,
+        CENTIPEDE_COLOR: "#39ff14",
+        EGG_INTACT_COLORS: ["#ff2ef5", "#ffe600", "#00f5ff"],
+        EGG_CRACKED_COLOR: "#ff4d00"
+      });
+
+      class CentiPongEngine {
+        constructor(options = {}) {
+          this.rng = typeof options.rng === "function" ? options.rng : Math.random;
+          this.nextEntityId = 1;
+          this.highScore = Number(options.highScore) || 0;
+          this.events = [];
+          this.resetToTitle();
+        }
+
+        _uid() {
+          return this.nextEntityId++;
+        }
+
+        _emit(type, payload = {}) {
+          this.events.push({ type, ...payload });
+        }
+
+        drainEvents() {
+          const out = this.events;
+          this.events = [];
+          return out;
+        }
+
+        resetToTitle() {
+          this.status = "title"; // 'title' | 'playing' | 'paused' | 'wave_clear' | 'game_over'
+          this.score = 0;
+          this.wave = 1;
+          this.lives = CONFIG.INITIAL_LIVES;
+          this.paddle = {
+            x: CONFIG.WIDTH / 2,
+            y: CONFIG.PADDLE_Y,
+            width: CONFIG.PADDLE_WIDTH,
+            height: CONFIG.PADDLE_HEIGHT,
+            recoil: 0
+          };
+          this.centipedes = [];
+          this.eggs = [];
+          this.bullets = [];
+          this.fireCooldown = 0;
+          this.time = 0;
+          this.events = [];
+        }
+
+        startNewGame() {
+          this.score = 0;
+          this.wave = 1;
+          this.lives = CONFIG.INITIAL_LIVES;
+          this.paddle.x = CONFIG.WIDTH / 2;
+          this.paddle.recoil = 0;
+          this.bullets = [];
+          this.eggs = [];
+          this.centipedes = [];
+          this.fireCooldown = 0;
+          this.status = "playing";
+          this._spawnWaveCentipede(this.wave);
+          this._emit("game_start", { wave: this.wave });
+        }
+
+        nextWave() {
+          if (this.status !== "wave_clear") return false;
+          this.wave += 1;
+          this.bullets = [];
+          this.eggs = [];
+          this.centipedes = [];
+          this.fireCooldown = 0;
+          this.status = "playing";
+          this._spawnWaveCentipede(this.wave);
+          this._emit("wave_start", { wave: this.wave });
+          return true;
+        }
+
+        togglePause() {
+          if (this.status === "playing") {
+            this.status = "paused";
+            this._emit("pause", {});
+            return true;
+          }
+          if (this.status === "paused") {
+            this.status = "playing";
+            this._emit("resume", {});
+            return true;
+          }
+          return false;
+        }
+
+        getWaveSpeed(wave = this.wave) {
+          return Math.min(
+            CONFIG.CENTIPEDE_MAX_SPEED,
+            CONFIG.CENTIPEDE_BASE_SPEED + (wave - 1) * CONFIG.CENTIPEDE_SPEED_STEP
+          );
+        }
+
+        getWaveSegmentCount(wave = this.wave) {
+          return Math.min(
+            CONFIG.MAX_WAVE_SEGMENTS,
+            CONFIG.INITIAL_SEGMENTS + (wave - 1) * CONFIG.SEGMENTS_PER_WAVE
+          );
+        }
+
+        _spawnWaveCentipede(wave) {
+          const count = this.getWaveSegmentCount(wave);
+          const speed = this.getWaveSpeed(wave);
+          const startY = CONFIG.TOP_BOUND + CONFIG.SEG_RADIUS + 8;
+          const headX = CONFIG.WALL_MARGIN + (count - 1) * CONFIG.SEG_SPACING + 12;
+          const clampedHeadX = Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN - 20, headX);
+          this.centipedes.push(this._createCentipede(count, clampedHeadX, startY, 1, speed));
+        }
+
+        _createCentipede(count, headX, startY, dir, speed) {
+          const segments = [];
+          const minX = CONFIG.WALL_MARGIN;
+          const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
+          for (let i = 0; i < count; i++) {
+            const rawX = headX - dir * i * CONFIG.SEG_SPACING;
+            const x = Math.max(minX, Math.min(maxX, rawX));
+            segments.push({
+              id: this._uid(),
+              x,
+              y: startY,
+              dir,
+              color: CONFIG.CENTIPEDE_COLOR
+            });
+          }
+          return {
+            id: this._uid(),
+            dir,
+            speed,
+            segments
+          };
+        }
+
+        _createEgg(x, y, options = {}) {
+          const speed = options.speed || (CONFIG.EGG_BASE_SPEED + (this.wave - 1) * 12);
+          let vx = options.vx;
+          let vy = options.vy;
+
+          if (typeof vx !== "number" || typeof vy !== "number") {
+            // Randomized Pong-like diagonal trajectory (avoids flat horizontal stalling)
+            const signX = this.rng() < 0.5 ? -1 : 1;
+            const signY = this.rng() < 0.72 ? 1 : -1; // Mostly downward toward paddle
+            const angle = (0.55 + this.rng() * 0.55); // ~31° to ~63° from vertical
+            vx = signX * Math.sin(angle) * speed;
+            vy = signY * Math.cos(angle) * speed;
+          }
+
+          const palette = CONFIG.EGG_INTACT_COLORS;
+          const color = palette[Math.floor(this.rng() * palette.length) % palette.length];
+          return {
+            id: this._uid(),
+            x: Math.max(CONFIG.EGG_RADIUS + 2, Math.min(CONFIG.WIDTH - CONFIG.EGG_RADIUS - 2, x)),
+            y: Math.max(CONFIG.TOP_BOUND + CONFIG.EGG_RADIUS + 2, Math.min(CONFIG.PADDLE_Y - 30, y)),
+            vx,
+            vy,
+            speed,
+            radius: CONFIG.EGG_RADIUS,
+            cracked: Boolean(options.cracked),
+            color: options.cracked ? CONFIG.EGG_CRACKED_COLOR : color,
+            crackSeed: Math.floor(this.rng() * 10000),
+            pulse: this.rng() * Math.PI * 2
+          };
+        }
+
+        _addScore(points) {
+          this.score += points;
+          if (this.score > this.highScore) {
+            this.highScore = this.score;
+          }
+        }
+
+        setPaddleX(x) {
+          const half = this.paddle.width / 2;
+          this.paddle.x = Math.max(half + 4, Math.min(CONFIG.WIDTH - half - 4, x));
+        }
+
+        movePaddle(direction, dt) {
+          if (direction === 0) return;
+          this.setPaddleX(this.paddle.x + direction * CONFIG.PADDLE_SPEED * dt);
+        }
+
+        fireBullet() {
+          if (this.status !== "playing") return false;
+          if (this.fireCooldown > 0) return false;
+          if (this.bullets.length >= CONFIG.MAX_BULLETS) return false;
+
+          this.bullets.push({
+            id: this._uid(),
+            x: this.paddle.x,
+            y: this.paddle.y - this.paddle.height / 2 - 6,
+            vy: -CONFIG.BULLET_SPEED,
+            radius: CONFIG.BULLET_RADIUS
+          });
+          this.fireCooldown = CONFIG.FIRE_COOLDOWN;
+          this.paddle.recoil = 1;
+          this._emit("fire", { x: this.paddle.x, y: this.paddle.y - 10 });
+          return true;
+        }
+
+        /**
+         * Splits centipede at `segIndex`.
+         * - Hit segment `segIndex` itself becomes an intact egg (color changed, randomized Pong trajectory).
+         * - Front (`0 .. segIndex - 1`): continues in original direction if length >= 2; becomes an egg if length === 1.
+         * - Tail (`segIndex + 1 .. N - 1`): reverses direction if length >= 2; becomes an egg if length === 1.
+         */
+        hitCentipedeSegment(centipedeIndex, segIndex) {
+          const centi = this.centipedes[centipedeIndex];
+          if (!centi || segIndex < 0 || segIndex >= centi.segments.length) return null;
+
+          const hitSeg = centi.segments[segIndex];
+          const frontSegs = centi.segments.slice(0, segIndex);
+          const tailSegs = centi.segments.slice(segIndex + 1);
+
+          // Remove original centipede
+          this.centipedes.splice(centipedeIndex, 1);
+
+          const spawnedEggs = [];
+          const spawnedCentipedes = [];
+
+          // 1. Hit segment itself becomes an egg
+          const hitEgg = this._createEgg(hitSeg.x, hitSeg.y);
+          this.eggs.push(hitEgg);
+          spawnedEggs.push(hitEgg);
+
+          // 2. Front piece continues if length >= 2, else single segment becomes an egg
+          if (frontSegs.length === 1) {
+            const soloEgg = this._createEgg(frontSegs[0].x, frontSegs[0].y);
+            this.eggs.push(soloEgg);
+            spawnedEggs.push(soloEgg);
+          } else if (frontSegs.length >= 2) {
+            const frontCenti = {
+              id: this._uid(),
+              dir: frontSegs[0].dir,
+              speed: centi.speed,
+              segments: frontSegs
+            };
+            this.centipedes.push(frontCenti);
+            spawnedCentipedes.push(frontCenti);
+          }
+
+          // 3. Tail piece reverses direction if length >= 2, else single segment becomes an egg
+          if (tailSegs.length === 1) {
+            const soloEgg = this._createEgg(tailSegs[0].x, tailSegs[0].y);
+            this.eggs.push(soloEgg);
+            spawnedEggs.push(soloEgg);
+          } else if (tailSegs.length >= 2) {
+            const reversedTail = tailSegs.slice().reverse().map((s) => ({
+              ...s,
+              dir: -s.dir
+            }));
+            const tailCenti = {
+              id: this._uid(),
+              dir: reversedTail[0].dir,
+              speed: centi.speed,
+              segments: reversedTail
+            };
+            this.centipedes.push(tailCenti);
+            spawnedCentipedes.push(tailCenti);
+          }
+
+          this._addScore(100);
+          this._emit("centipede_split", {
+            x: hitSeg.x,
+            y: hitSeg.y,
+            eggsSpawned: spawnedEggs.length,
+            centipedesSpawned: spawnedCentipedes.length
+          });
+
+          this._checkWinOrLose();
+          return { hitEgg, spawnedEggs, spawnedCentipedes };
+        }
+
+        getTotalSegments() {
+          let total = 0;
+          for (let i = 0; i < this.centipedes.length; i++) {
+            total += this.centipedes[i].segments.length;
+          }
+          return total;
+        }
+
+        _checkWinOrLose() {
+          if (this.status !== "playing") return;
+          if (this.lives <= 0) {
+            this.lives = 0;
+            this.status = "game_over";
+            this._emit("game_over", { score: this.score, highScore: this.highScore, wave: this.wave });
+            return;
+          }
+          if (this.getTotalSegments() === 0 && this.eggs.length === 0) {
+            const bonus = 500 * this.wave;
+            this._addScore(bonus);
+            this.status = "wave_clear";
+            this._emit("wave_clear", { wave: this.wave, bonus, score: this.score });
+          }
+        }
+
+        step(dt, input = {}) {
+          if (this.status !== "playing") return;
+          const safeDt = Math.min(Math.max(dt, 0), 0.05);
+          this.time += safeDt;
+
+          if (this.fireCooldown > 0) {
+            this.fireCooldown = Math.max(0, this.fireCooldown - safeDt);
+          }
+          if (this.paddle.recoil > 0) {
+            this.paddle.recoil = Math.max(0, this.paddle.recoil - safeDt * 7);
+          }
+
+          // Input: keyboard movement & firing
+          if (typeof input.paddleDir === "number" && input.paddleDir !== 0) {
+            this.movePaddle(input.paddleDir, safeDt);
+          }
+          if (typeof input.pointerX === "number") {
+            this.setPaddleX(input.pointerX);
+          }
+          if (input.fire) {
+            this.fireBullet();
+          }
+
+          this._updateBullets(safeDt);
+          this._updateCentipedes(safeDt);
+          this._updateEggs(safeDt);
+          this._resolveBulletCollisions();
+          this._checkCentipedePaddleBreach();
+          this._checkWinOrLose();
+        }
+
+        _updateBullets(dt) {
+          for (let i = this.bullets.length - 1; i >= 0; i--) {
+            const b = this.bullets[i];
+            b.y += b.vy * dt;
+            if (b.y + b.radius < CONFIG.TOP_BOUND) {
+              this.bullets.splice(i, 1);
+            }
+          }
+        }
+
+        _updateCentipedes(dt) {
+          const minX = CONFIG.WALL_MARGIN;
+          const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
+
+          for (let c = 0; c < this.centipedes.length; c++) {
+            const centi = this.centipedes[c];
+            const dist = centi.speed * dt;
+            for (let s = 0; s < centi.segments.length; s++) {
+              const seg = centi.segments[s];
+              let nextX = seg.x + seg.dir * dist;
+              if (nextX >= maxX) {
+                const overshoot = nextX - maxX;
+                seg.dir = -1;
+                seg.x = maxX - overshoot;
+                seg.y += CONFIG.DROP_PER_BOUNCE; // 0.5 row units
+              } else if (nextX <= minX) {
+                const overshoot = minX - nextX;
+                seg.dir = 1;
+                seg.x = minX + overshoot;
+                seg.y += CONFIG.DROP_PER_BOUNCE; // 0.5 row units
+              } else {
+                seg.x = nextX;
+              }
+            }
+            if (centi.segments.length > 0) {
+              centi.dir = centi.segments[0].dir;
+            }
+          }
+        }
+
+        _updateEggs(dt) {
+          const paddleTop = this.paddle.y - this.paddle.height / 2;
+          const paddleBottom = this.paddle.y + this.paddle.height / 2;
+          const paddleLeft = this.paddle.x - this.paddle.width / 2;
+          const paddleRight = this.paddle.x + this.paddle.width / 2;
+
+          for (let i = this.eggs.length - 1; i >= 0; i--) {
+            const egg = this.eggs[i];
+            egg.x += egg.vx * dt;
+            egg.y += egg.vy * dt;
+            egg.pulse += dt * 7;
+
+            // Left / Right wall bounce
+            if (egg.x - egg.radius <= 0) {
+              egg.x = egg.radius;
+              egg.vx = Math.abs(egg.vx);
+              this._emit("egg_wall_bounce", { x: egg.x, y: egg.y });
+            } else if (egg.x + egg.radius >= CONFIG.WIDTH) {
+              egg.x = CONFIG.WIDTH - egg.radius;
+              egg.vx = -Math.abs(egg.vx);
+              this._emit("egg_wall_bounce", { x: egg.x, y: egg.y });
+            }
+
+            // Top wall bounce
+            if (egg.y - egg.radius <= CONFIG.TOP_BOUND) {
+              egg.y = CONFIG.TOP_BOUND + egg.radius;
+              egg.vy = Math.abs(egg.vy);
+              this._emit("egg_wall_bounce", { x: egg.x, y: egg.y });
+            }
+
+            // Paddle bounce + crack
+            if (
+              egg.vy > 0 &&
+              egg.y + egg.radius >= paddleTop &&
+              egg.y - egg.radius <= paddleBottom &&
+              egg.x + egg.radius >= paddleLeft &&
+              egg.x - egg.radius <= paddleRight
+            ) {
+              const rel = Math.max(-1, Math.min(1, (egg.x - this.paddle.x) / (this.paddle.width / 2)));
+              const maxAngle = Math.PI / 3; // 60 degrees max deflection
+              const angle = rel * maxAngle;
+              const spd = Math.max(egg.speed, Math.hypot(egg.vx, egg.vy));
+              egg.vx = Math.sin(angle) * spd;
+              egg.vy = -Math.cos(angle) * spd;
+              egg.y = paddleTop - egg.radius - 0.5;
+
+              if (!egg.cracked) {
+                egg.cracked = true;
+                egg.color = CONFIG.EGG_CRACKED_COLOR;
+                this._addScore(25);
+                this._emit("egg_cracked", { x: egg.x, y: egg.y });
+              } else {
+                this._emit("egg_paddle_bounce", { x: egg.x, y: egg.y });
+              }
+              continue;
+            }
+
+            // Bottom boundary wrap -> hatch 3-segment centipede at top (NO life lost)
+            if (egg.y - egg.radius > CONFIG.HEIGHT) {
+              const hatchDir = egg.vx >= 0 ? 1 : -1;
+              const hatchX = Math.max(
+                CONFIG.WALL_MARGIN + CONFIG.SEG_SPACING * 2,
+                Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN - CONFIG.SEG_SPACING * 2, egg.x)
+              );
+              const hatchY = CONFIG.TOP_BOUND + CONFIG.SEG_RADIUS + 8;
+              this.eggs.splice(i, 1);
+              const hatched = this._createCentipede(
+                CONFIG.HATCH_SEGMENTS,
+                hatchX,
+                hatchY,
+                hatchDir,
+                this.getWaveSpeed(this.wave)
+              );
+              this.centipedes.push(hatched);
+              this._emit("egg_hatched", { x: hatchX, y: hatchY, segments: CONFIG.HATCH_SEGMENTS });
+            }
+          }
+        }
+
+        _resolveBulletCollisions() {
+          for (let bi = this.bullets.length - 1; bi >= 0; bi--) {
+            const b = this.bullets[bi];
+            let consumed = false;
+
+            // 1. Check eggs first (cracked eggs are destroyed; intact eggs deflect bullet)
+            for (let ei = this.eggs.length - 1; ei >= 0; ei--) {
+              const egg = this.eggs[ei];
+              const dx = b.x - egg.x;
+              const dy = b.y - egg.y;
+              const r = b.radius + egg.radius;
+              if (dx * dx + dy * dy <= r * r) {
+                if (egg.cracked) {
+                  this.eggs.splice(ei, 1);
+                  this._addScore(150);
+                  this._emit("egg_destroyed", { x: egg.x, y: egg.y });
+                } else {
+                  this._emit("egg_deflect", { x: egg.x, y: egg.y });
+                }
+                this.bullets.splice(bi, 1);
+                consumed = true;
+                break;
+              }
+            }
+            if (consumed) continue;
+
+            // 2. Check centipede segments
+            for (let ci = 0; ci < this.centipedes.length && !consumed; ci++) {
+              const centi = this.centipedes[ci];
+              for (let si = 0; si < centi.segments.length; si++) {
+                const seg = centi.segments[si];
+                const dx = b.x - seg.x;
+                const dy = b.y - seg.y;
+                const r = b.radius + CONFIG.SEG_RADIUS;
+                if (dx * dx + dy * dy <= r * r) {
+                  this.bullets.splice(bi, 1);
+                  this.hitCentipedeSegment(ci, si);
+                  consumed = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        _checkCentipedePaddleBreach() {
+          const breachY = this.paddle.y - this.paddle.height / 2;
+          for (let ci = this.centipedes.length - 1; ci >= 0; ci--) {
+            const centi = this.centipedes[ci];
+            for (let si = centi.segments.length - 1; si >= 0; si--) {
+              const seg = centi.segments[si];
+              if (seg.y + CONFIG.SEG_RADIUS >= breachY) {
+                centi.segments.splice(si, 1);
+                this.lives = Math.max(0, this.lives - 1);
+                this._emit("life_lost", { x: seg.x, y: seg.y, livesRemaining: this.lives });
+                if (this.lives <= 0) {
+                  if (centi.segments.length === 0) {
+                    this.centipedes.splice(ci, 1);
+                  }
+                  return;
+                }
+              }
+            }
+            if (centi.segments.length === 0) {
+              this.centipedes.splice(ci, 1);
+            }
+          }
+        }
+      }
+
+      // Expose engine & config for automated testing and debugging
+      window.CentiPongConfig = CONFIG;
+      window.CentiPongEngine = CentiPongEngine;
+
+      /* =========================================================================
+       * 2. SYNTHESIZED 1980s ARCADE AUDIO (Web Audio API — Zero External Files)
+       * ========================================================================= */
+      class ArcadeAudio {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        _ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        _tone({ freq = 440, endFreq = null, duration = 0.08, type = "square", gain = 0.08, delay = 0 }) {
+          const ctx = this._ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          amp.gain.setValueAtTime(gain, now);
+          amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(amp);
+          amp.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        }
+
+        play(eventType) {
+          if (!this.enabled) return;
+          switch (eventType) {
+            case "fire":
+              this._tone({ freq: 920, endFreq: 260, duration: 0.075, type: "square", gain: 0.055 });
+              break;
+            case "centipede_split":
+              this._tone({ freq: 520, endFreq: 880, duration: 0.08, type: "sawtooth", gain: 0.07 });
+              this._tone({ freq: 310, endFreq: 190, duration: 0.09, type: "square", gain: 0.05, delay: 0.04 });
+              break;
+            case "egg_wall_bounce":
+              this._tone({ freq: 360, endFreq: 320, duration: 0.04, type: "triangle", gain: 0.05 });
+              break;
+            case "egg_paddle_bounce":
+              this._tone({ freq: 480, endFreq: 660, duration: 0.06, type: "square", gain: 0.06 });
+              break;
+            case "egg_cracked":
+              this._tone({ freq: 740, endFreq: 1120, duration: 0.07, type: "sawtooth", gain: 0.075 });
+              this._tone({ freq: 1180, endFreq: 420, duration: 0.08, type: "square", gain: 0.06, delay: 0.05 });
+              break;
+            case "egg_deflect":
+              this._tone({ freq: 240, endFreq: 210, duration: 0.045, type: "triangle", gain: 0.055 });
+              break;
+            case "egg_destroyed":
+              this._tone({ freq: 620, endFreq: 95, duration: 0.16, type: "sawtooth", gain: 0.09 });
+              this._tone({ freq: 980, endFreq: 1480, duration: 0.09, type: "square", gain: 0.05, delay: 0.04 });
+              break;
+            case "egg_hatched":
+              this._tone({ freq: 280, endFreq: 420, duration: 0.08, type: "square", gain: 0.07 });
+              this._tone({ freq: 420, endFreq: 640, duration: 0.09, type: "square", gain: 0.07, delay: 0.07 });
+              this._tone({ freq: 640, endFreq: 480, duration: 0.11, type: "sawtooth", gain: 0.07, delay: 0.15 });
+              break;
+            case "life_lost":
+              this._tone({ freq: 420, endFreq: 110, duration: 0.28, type: "sawtooth", gain: 0.1 });
+              this._tone({ freq: 220, endFreq: 70, duration: 0.3, type: "square", gain: 0.08, delay: 0.12 });
+              break;
+            case "wave_clear":
+              [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                this._tone({ freq: f, duration: 0.12, type: "square", gain: 0.07, delay: idx * 0.09 });
+              });
+              break;
+            case "game_over":
+              [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
+                this._tone({ freq: f, endFreq: f * 0.92, duration: 0.18, type: "sawtooth", gain: 0.08, delay: idx * 0.14 });
+              });
+              break;
+            default:
+              break;
+          }
+        }
+      }
+
+      /* =========================================================================
+       * 3. VISUAL EFFECTS (Particles, Floating Text, Starfield)
+       * ========================================================================= */
+      const stars = Array.from({ length: 56 }, (_, idx) => ({
+        x: ((idx * 137.5) % CONFIG.WIDTH),
+        y: ((idx * 91.3) % (CONFIG.HEIGHT - 60)) + 30,
+        size: idx % 5 === 0 ? 2 : 1.2,
+        phase: idx * 0.7
+      }));
+
+      const particles = [];
+      const popups = [];
+      let screenShake = 0;
+      let damageFlash = 0;
+
+      function spawnBurst(x, y, color, count = 14, speed = 170) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = speed * (0.45 + Math.random() * 0.75);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            angle: a,
+            vAngle: (Math.random() - 0.5) * 14,
+            length: 5 + Math.random() * 7,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65,
+            size: 2 + Math.random() * 2.5,
+            color
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        popups.push({
+          x,
+          y,
+          text,
+          color,
+          life: 0.85,
+          maxLife: 0.85
+        });
+      }
+
+      function updateFx(dt) {
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+        if (damageFlash > 0) damageFlash = Math.max(0, damageFlash - dt * 2.8);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.angle += p.vAngle * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 36 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+      }
+
+      /* =========================================================================
+       * 4. DOM, STORAGE, CONTROLS & MAIN LOOP
+       * ========================================================================= */
+      const HIGH_SCORE_KEY = "centipong_high_score_v1";
+      const VERSION_KEY = "centipong_version_v1";
+      const VALID_VERSIONS = ["vector", "neon"];
+      let savedHi = 0;
+      let activeVersion = "vector";
+      try {
+        savedHi = Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
+        const storedVer = localStorage.getItem(VERSION_KEY);
+        if (VALID_VERSIONS.includes(storedVer)) {
+          activeVersion = storedVer;
+        }
+      } catch (_) {}
+
+      const engine = new CentiPongEngine({ highScore: savedHi });
+      window.centiPongGame = engine;
+      const audio = new ArcadeAudio();
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const crtOverlay = document.getElementById("crtOverlay");
+      const versionSelect = document.getElementById("versionSelect");
+
+      function applyVersion(ver) {
+        const next = VALID_VERSIONS.includes(ver) ? ver : "vector";
+        activeVersion = next;
+        if (document.body && document.body.setAttribute) {
+          document.body.setAttribute("data-version", next);
+        }
+        if (versionSelect) {
+          versionSelect.value = next;
+        }
+        try {
+          localStorage.setItem(VERSION_KEY, next);
+        } catch (_) {}
+        return activeVersion;
+      }
+
+      window.setCentiPongVersion = applyVersion;
+      window.getCentiPongVersion = () => activeVersion;
+      applyVersion(activeVersion);
+
+      if (versionSelect) {
+        versionSelect.addEventListener("change", (e) => {
+          applyVersion(e.target.value);
+          // Release focus from select so Spacebar fires bullets instead of re-opening dropdown
+          if (typeof versionSelect.blur === "function") versionSelect.blur();
+        });
+      }
+
+      const hudScore = document.getElementById("hudScore");
+      const hudHiScore = document.getElementById("hudHiScore");
+      const hudWave = document.getElementById("hudWave");
+      const hudLives = document.getElementById("hudLives");
+      const announcer = document.getElementById("ariaAnnouncer");
+
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlayWaveClear = document.getElementById("overlayWaveClear");
+      const overlayGameOver = document.getElementById("overlayGameOver");
+      const overlayPause = document.getElementById("overlayPause");
+
+      const waveClearHeading = document.getElementById("waveClearHeading");
+      const waveClearSummary = document.getElementById("waveClearSummary");
+      const gameOverSummary = document.getElementById("gameOverSummary");
+
+      const btnStart = document.getElementById("btnStart");
+      const btnNextWave = document.getElementById("btnNextWave");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnResume = document.getElementById("btnResume");
+      const btnSound = document.getElementById("btnSound");
+      const btnCrt = document.getElementById("btnCrt");
+      const btnPause = document.getElementById("btnPause");
+
+      const keys = { left: false, right: false, fire: false };
+      let pointerActiveX = null;
+      let pointerFireQueued = false;
+
+      function pad6(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(6, "0");
+      }
+
+      function saveHighScore(val) {
+        try {
+          localStorage.setItem(HIGH_SCORE_KEY, String(val));
+        } catch (_) {}
+      }
+
+      let lastHudState = "";
+      function syncHudAndOverlays() {
+        const key = `${engine.score}|${engine.highScore}|${engine.wave}|${engine.lives}|${engine.status}`;
+        if (key === lastHudState) return;
+        lastHudState = key;
+
+        hudScore.textContent = pad6(engine.score);
+        hudHiScore.textContent = pad6(engine.highScore);
+        hudWave.textContent = String(engine.wave).padStart(2, "0");
+
+        hudLives.setAttribute("aria-label", `${engine.lives} lives remaining`);
+        hudLives.innerHTML = "";
+        for (let i = 0; i < CONFIG.INITIAL_LIVES; i++) {
+          const pip = document.createElement("span");
+          pip.className = i < engine.lives ? "life-pip" : "life-pip lost";
+          hudLives.appendChild(pip);
+        }
+
+        overlayTitle.classList.toggle("hidden", engine.status !== "title");
+        overlayWaveClear.classList.toggle("hidden", engine.status !== "wave_clear");
+        overlayGameOver.classList.toggle("hidden", engine.status !== "game_over");
+        overlayPause.classList.toggle("hidden", engine.status !== "paused");
+        btnPause.setAttribute("aria-pressed", String(engine.status === "paused"));
+      }
+
+      function handleEngineEvents() {
+        const events = engine.drainEvents();
+        for (const ev of events) {
+          audio.play(ev.type);
+          switch (ev.type) {
+            case "centipede_split":
+              spawnBurst(ev.x, ev.y, "#39ff14", 12, 160);
+              spawnPopup(ev.x, ev.y - 10, "+100", "#39ff14");
+              break;
+            case "egg_cracked":
+              spawnBurst(ev.x, ev.y, "#ffbe0b", 14, 185);
+              spawnPopup(ev.x, ev.y - 14, "CRACK!", "#ffbe0b");
+              break;
+            case "egg_deflect":
+              spawnBurst(ev.x, ev.y, "#00f5ff", 6, 110);
+              spawnPopup(ev.x, ev.y - 12, "BOUNCE FIRST", "#00f5ff");
+              break;
+            case "egg_destroyed":
+              spawnBurst(ev.x, ev.y, "#ff4d00", 20, 220);
+              spawnPopup(ev.x, ev.y - 12, "+150", "#ff8c00");
+              screenShake = Math.max(screenShake, 4);
+              break;
+            case "egg_hatched":
+              spawnBurst(ev.x, ev.y, "#ff2ef5", 16, 175);
+              spawnPopup(ev.x, ev.y + 18, "HATCHED!", "#ff2ef5");
+              announcer.textContent = "Egg hatched a new 3-segment centipede at the top.";
+              break;
+            case "life_lost":
+              spawnBurst(ev.x, ev.y, "#ff1744", 24, 240);
+              spawnPopup(ev.x, ev.y - 14, "-1 LIFE", "#ff1744");
+              screenShake = 10;
+              damageFlash = 0.85;
+              announcer.textContent = `Life lost! ${ev.livesRemaining} lives remaining.`;
+              break;
+            case "wave_clear":
+              saveHighScore(engine.highScore);
+              waveClearHeading.textContent = `WAVE ${String(ev.wave).padStart(2, "0")} CLEARED!`;
+              waveClearSummary.textContent = `All segments & eggs destroyed! Wave Bonus: +${ev.bonus} pts. Next wave speeds up!`;
+              announcer.textContent = `Wave ${ev.wave} cleared!`;
+              break;
+            case "game_over":
+              saveHighScore(engine.highScore);
+              gameOverSummary.textContent = `Reached Wave ${ev.wave} • Final Score: ${ev.score} • High Score: ${ev.highScore}`;
+              announcer.textContent = `Game Over. Final score ${ev.score}.`;
+              break;
+            default:
+              break;
+          }
+        }
+      }
+
+      // Keyboard Controls
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
+          e.preventDefault();
+        }
+        const k = e.key.toLowerCase();
+        if (e.key === "ArrowLeft" || k === "a") {
+          keys.left = true;
+          pointerActiveX = null;
+        }
+        if (e.key === "ArrowRight" || k === "d") {
+          keys.right = true;
+          pointerActiveX = null;
+        }
+        if (e.key === " " || e.key === "ArrowUp" || k === "w") {
+          if (engine.status === "title" || engine.status === "game_over") {
+            engine.startNewGame();
+            syncHudAndOverlays();
+          } else if (engine.status === "wave_clear") {
+            engine.nextWave();
+            syncHudAndOverlays();
+          } else if (engine.status === "playing") {
+            keys.fire = true;
+          }
+        }
+        if (k === "p" || e.key === "Escape") {
+          engine.togglePause();
+          syncHudAndOverlays();
+        }
+        if (k === "m") {
+          toggleSound();
+        }
+        if (k === "c") {
+          toggleCrt();
+        }
+        if (k === "v") {
+          applyVersion(activeVersion === "vector" ? "neon" : "vector");
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        const k = e.key.toLowerCase();
+        if (e.key === "ArrowLeft" || k === "a") keys.left = false;
+        if (e.key === "ArrowRight" || k === "d") keys.right = false;
+        if (e.key === " " || e.key === "ArrowUp" || k === "w") keys.fire = false;
+      });
+
+      // Mouse / Touch Pointer Controls
+      function canvasXFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        return ((e.clientX - rect.left) / rect.width) * CONFIG.WIDTH;
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (engine.status === "playing") {
+          pointerActiveX = canvasXFromEvent(e);
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (engine.status === "playing") {
+          pointerActiveX = canvasXFromEvent(e);
+          pointerFireQueued = true;
+        }
+      });
+
+      // UI Buttons
+      btnStart.addEventListener("click", () => {
+        engine.startNewGame();
+        syncHudAndOverlays();
+      });
+
+      btnNextWave.addEventListener("click", () => {
+        engine.nextWave();
+        syncHudAndOverlays();
+      });
+
+      btnRestart.addEventListener("click", () => {
+        engine.startNewGame();
+        syncHudAndOverlays();
+      });
+
+      btnResume.addEventListener("click", () => {
+        engine.togglePause();
+        syncHudAndOverlays();
+      });
+
+      function toggleSound() {
+        audio.enabled = !audio.enabled;
+        btnSound.textContent = audio.enabled ? "SFX: ON" : "SFX: OFF";
+        btnSound.setAttribute("aria-pressed", String(audio.enabled));
+      }
+
+      function toggleCrt() {
+        const isOff = crtOverlay.classList.toggle("off");
+        btnCrt.textContent = isOff ? "CRT: OFF" : "CRT: ON";
+        btnCrt.setAttribute("aria-pressed", String(!isOff));
+      }
+
+      btnSound.addEventListener("click", toggleSound);
+      btnCrt.addEventListener("click", toggleCrt);
+      btnPause.addEventListener("click", () => {
+        engine.togglePause();
+        syncHudAndOverlays();
+      });
+
+      /* =========================================================================
+       * 5. 1980s ARCADE RENDERER
+       * ========================================================================= */
+      function drawBackground(time) {
+        ctx.fillStyle = "#04020b";
+        ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
+        // Subtle retro arcade grid
+        ctx.strokeStyle = "rgba(0, 245, 255, 0.055)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= CONFIG.WIDTH; x += 40) {
+          ctx.beginPath();
+          ctx.moveTo(x, CONFIG.TOP_BOUND);
+          ctx.lineTo(x, CONFIG.HEIGHT);
+          ctx.stroke();
+        }
+        for (let y = CONFIG.TOP_BOUND; y <= CONFIG.HEIGHT; y += CONFIG.ROW_HEIGHT) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(CONFIG.WIDTH, y);
+          ctx.stroke();
+        }
+
+        // Twinkling 8-bit starfield
+        for (const s of stars) {
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2.2 + s.phase));
+          ctx.fillStyle = `rgba(180, 225, 255, ${alpha.toFixed(2)})`;
+          ctx.fillRect(s.x, s.y, s.size, s.size);
+        }
+
+        // Top glowing border
+        ctx.strokeStyle = "rgba(255, 46, 245, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, CONFIG.TOP_BOUND);
+        ctx.lineTo(CONFIG.WIDTH, CONFIG.TOP_BOUND);
+        ctx.stroke();
+
+        // Paddle Breach Danger Line
+        const breachY = CONFIG.PADDLE_Y - CONFIG.PADDLE_HEIGHT / 2;
+        ctx.save();
+        ctx.setLineDash([6, 8]);
+        ctx.strokeStyle = "rgba(255, 23, 68, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, breachY);
+        ctx.lineTo(CONFIG.WIDTH, breachY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCentipedes(time) {
+        for (const centi of engine.centipedes) {
+          // Draw tail-to-head so the head renders crisp on top
+          for (let i = centi.segments.length - 1; i >= 0; i--) {
+            const seg = centi.segments[i];
+            const isHead = i === 0;
+            const wiggle = Math.sin(time * 16 + i * 1.1) * 3.5;
+
+            ctx.save();
+            ctx.translate(seg.x, seg.y);
+
+            // Scurrying neon legs
+            ctx.strokeStyle = isHead ? "#ffbe0b" : "#00f5ff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-4, -CONFIG.SEG_RADIUS + 1);
+            ctx.lineTo(-4 + wiggle, -CONFIG.SEG_RADIUS - 4);
+            ctx.moveTo(4, -CONFIG.SEG_RADIUS + 1);
+            ctx.lineTo(4 - wiggle, -CONFIG.SEG_RADIUS - 4);
+            ctx.moveTo(-4, CONFIG.SEG_RADIUS - 1);
+            ctx.lineTo(-4 - wiggle, CONFIG.SEG_RADIUS + 4);
+            ctx.moveTo(4, CONFIG.SEG_RADIUS - 1);
+            ctx.lineTo(4 + wiggle, CONFIG.SEG_RADIUS + 4);
+            ctx.stroke();
+
+            // Glowing body segment
+            ctx.shadowColor = isHead ? "#aaff00" : "#39ff14";
+            ctx.shadowBlur = isHead ? 14 : 9;
+            ctx.fillStyle = isHead ? "#7dff2b" : (i % 2 === 0 ? "#39ff14" : "#1ed760");
+            ctx.beginPath();
+            ctx.arc(0, 0, CONFIG.SEG_RADIUS, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Inner highlight ring
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, CONFIG.SEG_RADIUS - 3, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (isHead) {
+              // Arcade eyes facing movement direction
+              const eyeX = seg.dir * 4.5;
+              ctx.fillStyle = "#ff1744";
+              ctx.beginPath();
+              ctx.arc(eyeX, -4, 2.8, 0, Math.PI * 2);
+              ctx.arc(eyeX, 4, 2.8, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(eyeX + seg.dir * 0.5, -5, 1.5, 1.5);
+              ctx.fillRect(eyeX + seg.dir * 0.5, 3, 1.5, 1.5);
+
+              // Antennae
+              ctx.strokeStyle = "#ffe600";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(seg.dir * 8, -4);
+              ctx.lineTo(seg.dir * 14, -9);
+              ctx.moveTo(seg.dir * 8, 4);
+              ctx.lineTo(seg.dir * 14, 9);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawEggs(time) {
+        for (const egg of engine.eggs) {
+          ctx.save();
+          ctx.translate(egg.x, egg.y);
+          const pulseScale = 1 + 0.06 * Math.sin(egg.pulse + time * 4);
+          ctx.scale(pulseScale, pulseScale);
+
+          if (egg.cracked) {
+            // Pulsing target ring to signal "SHOOTABLE!"
+            ctx.strokeStyle = `rgba(255, 230, 0, ${(0.45 + 0.35 * Math.sin(time * 14)).toFixed(2)})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, egg.radius + 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Cracked egg glowing shell
+            ctx.shadowColor = "#ff4d00";
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = "#ff4d00";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, egg.radius * 0.92, egg.radius * 1.08, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Distinct jagged crack lines across shell
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "#fff9c4";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-6, -7);
+            ctx.lineTo(-1, -2);
+            ctx.lineTo(-4, 2);
+            ctx.lineTo(3, 6);
+            ctx.lineTo(6, 9);
+            ctx.moveTo(-1, -2);
+            ctx.lineTo(6, -4);
+            ctx.moveTo(-4, 2);
+            ctx.lineTo(-8, 5);
+            ctx.stroke();
+          } else {
+            // Intact egg (vibrant color distinct from green centipede)
+            ctx.shadowColor = egg.color;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = egg.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, egg.radius * 0.9, egg.radius * 1.08, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Glossy armored shell specular highlight
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+            ctx.beginPath();
+            ctx.ellipse(-3, -4, 2.5, 4, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawBullets() {
+        ctx.save();
+        ctx.shadowColor = "#00f5ff";
+        ctx.shadowBlur = 12;
+        for (const b of engine.bullets) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(b.x - 2, b.y - 8, 4, 14);
+          ctx.fillStyle = "#00f5ff";
+          ctx.fillRect(b.x - 3, b.y - 4, 6, 8);
+        }
+        ctx.restore();
+      }
+
+      function drawPaddle() {
+        const p = engine.paddle;
+        const recoilY = p.recoil * 3;
+        const left = p.x - p.width / 2;
+        const top = p.y - p.height / 2 + recoilY;
+
+        ctx.save();
+        // Neon paddle bumper
+        ctx.shadowColor = "#00f5ff";
+        ctx.shadowBlur = 16;
+        const grad = ctx.createLinearGradient(left, top, left + p.width, top);
+        grad.addColorStop(0, "#ff2ef5");
+        grad.addColorStop(0.2, "#00f5ff");
+        grad.addColorStop(0.8, "#00f5ff");
+        grad.addColorStop(1, "#ff2ef5");
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.roundRect(left, top, p.width, p.height, 6);
+        ctx.fill();
+
+        // Center laser turret
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(p.x - 4, top - 7, 8, 9);
+        ctx.fillStyle = "#ffe600";
+        ctx.fillRect(p.x - 2, top - 9, 4, 4);
+
+        // Inner highlight stripe
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.fillRect(left + 10, top + 3, p.width - 20, 2);
+        ctx.restore();
+      }
+
+      function drawFx() {
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.font = 'bold 13px "Courier New", monospace';
+        ctx.textAlign = "center";
+        for (const pop of popups) {
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.fillStyle = pop.color;
+          ctx.shadowColor = pop.color;
+          ctx.shadowBlur = 8;
+          ctx.fillText(pop.text, pop.x, pop.y);
+        }
+        ctx.restore();
+
+        if (damageFlash > 0) {
+          ctx.fillStyle = `rgba(255, 23, 68, ${(damageFlash * 0.28).toFixed(2)})`;
+          ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+        }
+      }
+
+      /* =========================================================================
+       * 6. 2D VECTOR GRID RENDERER (Asteroids / Tank Command Vector CRT Style)
+       * ========================================================================= */
+      function strokeVectorPath(drawPathFn, glowColor, glowBlur = 12, outerWidth = 2.4, coreWidth = 1) {
+        ctx.save();
+        ctx.lineJoin = "miter";
+        ctx.lineCap = "round";
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = glowBlur;
+        ctx.strokeStyle = glowColor;
+        ctx.lineWidth = outerWidth;
+        ctx.beginPath();
+        drawPathFn();
+        ctx.stroke();
+
+        // Crisp white-hot phosphor vector beam core
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(235, 252, 255, 0.92)";
+        ctx.lineWidth = coreWidth;
+        ctx.beginPath();
+        drawPathFn();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRegularPolygonPath(sides, radius, rotation = 0) {
+        for (let i = 0; i < sides; i++) {
+          const a = rotation + (Math.PI * 2 * i) / sides;
+          const x = Math.cos(a) * radius;
+          const y = Math.sin(a) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawVectorBackground(time) {
+        // Deep cosmic indigo sky transitioning into reference-inspired magenta horizon glow & deep electric-blue floor
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, CONFIG.HEIGHT);
+        bgGrad.addColorStop(0, "#040310");
+        bgGrad.addColorStop(0.14, "#15072c");
+        bgGrad.addColorStop(0.24, "#330a4f");
+        bgGrad.addColorStop(0.28, "#100c2d");
+        bgGrad.addColorStop(1, "#030a1c");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+
+        // Luminous hot-magenta horizon bloom centered near the upper sky band (purely 2D backdrop)
+        const horizonY = CONFIG.TOP_BOUND + 118;
+        const radial = ctx.createRadialGradient(
+          CONFIG.WIDTH / 2, horizonY, 6,
+          CONFIG.WIDTH / 2, horizonY, 340
+        );
+        radial.addColorStop(0, "rgba(255, 210, 255, 0.42)");
+        radial.addColorStop(0.22, "rgba(255, 58, 212, 0.32)");
+        radial.addColorStop(0.55, "rgba(176, 38, 255, 0.12)");
+        radial.addColorStop(1, "rgba(10, 5, 28, 0)");
+        ctx.fillStyle = radial;
+        ctx.fillRect(0, 0, CONFIG.WIDTH, horizonY + 260);
+
+        // Twinkling pinpoint cosmic stars in the upper indigo sky
+        for (const s of stars) {
+          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(time * 2.4 + s.phase));
+          ctx.fillStyle = s.y < horizonY
+            ? `rgba(255, 220, 255, ${alpha.toFixed(2)})`
+            : `rgba(140, 225, 255, ${(alpha * 0.45).toFixed(2)})`;
+          ctx.fillRect(s.x, s.y, s.size, s.size);
+        }
+
+        // Bright lone beacon star above the magenta horizon (nod to reference image)
+        ctx.save();
+        ctx.shadowColor = "#ff7af5";
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(CONFIG.WIDTH / 2, CONFIG.TOP_BOUND + 56, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp 2D electric cyan-blue vector grid across the playfield
+        const gridStepX = 40;
+        const gridStepY = CONFIG.ROW_HEIGHT;
+        ctx.save();
+        for (let x = 0; x <= CONFIG.WIDTH; x += gridStepX) {
+          const vGrad = ctx.createLinearGradient(x, CONFIG.TOP_BOUND, x, CONFIG.HEIGHT);
+          vGrad.addColorStop(0, "rgba(255, 92, 225, 0.14)");
+          vGrad.addColorStop(0.24, "rgba(56, 214, 255, 0.22)");
+          vGrad.addColorStop(1, "rgba(56, 214, 255, 0.34)");
+          ctx.strokeStyle = vGrad;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, CONFIG.TOP_BOUND);
+          ctx.lineTo(x, CONFIG.HEIGHT);
+          ctx.stroke();
+        }
+
+        for (let y = CONFIG.TOP_BOUND; y <= CONFIG.HEIGHT; y += gridStepY) {
+          const t = (y - CONFIG.TOP_BOUND) / (CONFIG.HEIGHT - CONFIG.TOP_BOUND);
+          const alpha = 0.14 + t * 0.24;
+          ctx.strokeStyle = `rgba(56, 214, 255, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = t > 0.72 ? 1.3 : 1;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(CONFIG.WIDTH, y);
+          ctx.stroke();
+        }
+
+        // Subtle glowing cyan grid intersection nodes in lower playfield
+        ctx.fillStyle = "rgba(180, 246, 255, 0.32)";
+        for (let y = CONFIG.TOP_BOUND + gridStepY * 8; y < CONFIG.HEIGHT; y += gridStepY * 2) {
+          for (let x = gridStepX; x < CONFIG.WIDTH; x += gridStepX * 2) {
+            ctx.fillRect(x - 1, y - 1, 2, 2);
+          }
+        }
+        ctx.restore();
+
+        // Luminous hot-magenta top vector border
+        strokeVectorPath(() => {
+          ctx.moveTo(0, CONFIG.TOP_BOUND);
+          ctx.lineTo(CONFIG.WIDTH, CONFIG.TOP_BOUND);
+        }, "#ff3ad4", 12, 2.2, 0.9);
+
+        // Vector breach warning line at paddle row
+        const breachY = CONFIG.PADDLE_Y - CONFIG.PADDLE_HEIGHT / 2;
+        ctx.save();
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = "rgba(255, 58, 212, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, breachY);
+        ctx.lineTo(CONFIG.WIDTH, breachY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawVectorCentipedes(time) {
+        for (const centi of engine.centipedes) {
+          // Draw vector spine link between adjacent segments
+          if (centi.segments.length > 1) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(56, 214, 255, 0.45)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let i = 0; i < centi.segments.length - 1; i++) {
+              const a = centi.segments[i];
+              const b = centi.segments[i + 1];
+              if (Math.hypot(a.x - b.x, a.y - b.y) < CONFIG.SEG_SPACING * 1.8) {
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+              }
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (let i = centi.segments.length - 1; i >= 0; i--) {
+            const seg = centi.segments[i];
+            const isHead = i === 0;
+            const step = Math.sin(time * 16 + i * 1.15) * 4;
+
+            ctx.save();
+            ctx.translate(seg.x, seg.y);
+
+            // Mechanical vector legs (Asteroids / Battlezone line style)
+            ctx.strokeStyle = isHead ? "#ff7af5" : "#38d6ff";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-4, -CONFIG.SEG_RADIUS + 2);
+            ctx.lineTo(-7 + step * 0.7, -CONFIG.SEG_RADIUS - 4);
+            ctx.moveTo(4, -CONFIG.SEG_RADIUS + 2);
+            ctx.lineTo(7 - step * 0.7, -CONFIG.SEG_RADIUS - 4);
+            ctx.moveTo(-4, CONFIG.SEG_RADIUS - 2);
+            ctx.lineTo(-7 - step * 0.7, CONFIG.SEG_RADIUS + 4);
+            ctx.moveTo(4, CONFIG.SEG_RADIUS - 2);
+            ctx.lineTo(7 + step * 0.7, CONFIG.SEG_RADIUS + 4);
+            ctx.stroke();
+
+            // Dark translucent fill so gridlines stay clean behind wireframe
+            ctx.fillStyle = "rgba(4, 12, 30, 0.88)";
+            ctx.beginPath();
+            if (isHead) {
+              const d = seg.dir;
+              ctx.moveTo(d * (CONFIG.SEG_RADIUS + 2), 0);
+              ctx.lineTo(d * 3, -CONFIG.SEG_RADIUS);
+              ctx.lineTo(-d * (CONFIG.SEG_RADIUS - 1), -CONFIG.SEG_RADIUS * 0.65);
+              ctx.lineTo(-d * (CONFIG.SEG_RADIUS - 1), CONFIG.SEG_RADIUS * 0.65);
+              ctx.lineTo(d * 3, CONFIG.SEG_RADIUS);
+              ctx.closePath();
+            } else {
+              drawRegularPolygonPath(6, CONFIG.SEG_RADIUS, 0);
+            }
+            ctx.fill();
+
+            if (isHead) {
+              const d = seg.dir;
+              strokeVectorPath(() => {
+                ctx.moveTo(d * (CONFIG.SEG_RADIUS + 2), 0);
+                ctx.lineTo(d * 3, -CONFIG.SEG_RADIUS);
+                ctx.lineTo(-d * (CONFIG.SEG_RADIUS - 1), -CONFIG.SEG_RADIUS * 0.65);
+                ctx.lineTo(-d * (CONFIG.SEG_RADIUS - 1), CONFIG.SEG_RADIUS * 0.65);
+                ctx.lineTo(d * 3, CONFIG.SEG_RADIUS);
+                ctx.closePath();
+              }, "#5ef2ff", 14, 2.5, 1.1);
+
+              // Glowing hot-magenta vector sensor eyes & swept antennae
+              strokeVectorPath(() => {
+                ctx.moveTo(d * 5, -5);
+                ctx.lineTo(d * 1, -2);
+                ctx.lineTo(d * 5, -2);
+                ctx.closePath();
+                ctx.moveTo(d * 5, 5);
+                ctx.lineTo(d * 1, 2);
+                ctx.lineTo(d * 5, 2);
+                ctx.closePath();
+                ctx.moveTo(d * 8, -5);
+                ctx.lineTo(d * 15, -10);
+                ctx.moveTo(d * 8, 5);
+                ctx.lineTo(d * 15, 10);
+              }, "#ff3ad4", 10, 1.8, 0.8);
+            } else {
+              // Hexagonal vector body + directional internal chevron
+              strokeVectorPath(() => {
+                drawRegularPolygonPath(6, CONFIG.SEG_RADIUS, 0);
+                ctx.moveTo(-seg.dir * 3, -5);
+                ctx.lineTo(seg.dir * 4, 0);
+                ctx.lineTo(-seg.dir * 3, 5);
+              }, "#38d6ff", 11, 2.2, 0.9);
+            }
+
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawVectorEggs(time) {
+        for (const egg of engine.eggs) {
+          ctx.save();
+          ctx.translate(egg.x, egg.y);
+          const rot = time * (egg.cracked ? 2.6 : 1.5) + egg.id;
+
+          // Clean dark mask inside wireframe
+          ctx.fillStyle = "rgba(8, 4, 24, 0.86)";
+          ctx.beginPath();
+          drawRegularPolygonPath(8, egg.radius, rot);
+          ctx.fill();
+
+          if (egg.cracked) {
+            // Battlezone / Tank Command 4-corner vector targeting lock brackets
+            const br = egg.radius + 5 + Math.sin(time * 12) * 1.5;
+            const arm = 5;
+            ctx.save();
+            ctx.strokeStyle = "#ffe066";
+            ctx.shadowColor = "#ffe066";
+            ctx.shadowBlur = 8;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-br, -br + arm); ctx.lineTo(-br, -br); ctx.lineTo(-br + arm, -br);
+            ctx.moveTo(br - arm, -br); ctx.lineTo(br, -br); ctx.lineTo(br, -br + arm);
+            ctx.moveTo(br, br - arm); ctx.lineTo(br, br); ctx.lineTo(br - arm, br);
+            ctx.moveTo(-br + arm, br); ctx.lineTo(-br, br); ctx.lineTo(-br, br - arm);
+            ctx.stroke();
+            ctx.restore();
+
+            // Fractured outer vector octagon + jagged split crack beam
+            strokeVectorPath(() => {
+              drawRegularPolygonPath(8, egg.radius, rot);
+            }, "#ff2a6d", 14, 2.4, 1.0);
+
+            strokeVectorPath(() => {
+              ctx.moveTo(-7, -8);
+              ctx.lineTo(-1, -2);
+              ctx.lineTo(-5, 2);
+              ctx.lineTo(3, 6);
+              ctx.lineTo(7, 9);
+              ctx.moveTo(-1, -2);
+              ctx.lineTo(7, -4);
+            }, "#ffe066", 12, 2.2, 1.1);
+          } else {
+            // Intact egg: rotating Asteroids-style hot-magenta polygon + inner counter-rotating diamond
+            strokeVectorPath(() => {
+              drawRegularPolygonPath(8, egg.radius, rot);
+            }, "#ff3ad4", 14, 2.4, 1.0);
+
+            strokeVectorPath(() => {
+              drawRegularPolygonPath(4, egg.radius * 0.56, -rot * 1.4);
+            }, "#ff94f0", 8, 1.4, 0.7);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawVectorBullets() {
+        for (const b of engine.bullets) {
+          strokeVectorPath(() => {
+            ctx.moveTo(b.x, b.y - 10);
+            ctx.lineTo(b.x, b.y + 6);
+            ctx.moveTo(b.x - 3, b.y - 4);
+            ctx.lineTo(b.x, b.y - 10);
+            ctx.lineTo(b.x + 3, b.y - 4);
+          }, "#5ef2ff", 12, 2.2, 1.2);
+        }
+      }
+
+      function drawVectorPaddle() {
+        const p = engine.paddle;
+        const recoilY = p.recoil * 3;
+        const hw = p.width / 2;
+        const hh = p.height / 2;
+        const cy = p.y + recoilY;
+
+        ctx.save();
+        ctx.translate(p.x, cy);
+
+        // Dark hull interior mask
+        ctx.fillStyle = "rgba(4, 12, 30, 0.9)";
+        ctx.beginPath();
+        ctx.moveTo(-hw, hh);
+        ctx.lineTo(-hw + 10, -hh);
+        ctx.lineTo(hw - 10, -hh);
+        ctx.lineTo(hw, hh);
+        ctx.closePath();
+        ctx.fill();
+
+        // Angular Tank Command / Asteroids vector bumper hull
+        strokeVectorPath(() => {
+          ctx.moveTo(-hw, hh);
+          ctx.lineTo(-hw + 10, -hh);
+          ctx.lineTo(hw - 10, -hh);
+          ctx.lineTo(hw, hh);
+          ctx.closePath();
+          // Internal wireframe bracing
+          ctx.moveTo(-hw + 18, hh);
+          ctx.lineTo(-hw + 24, -hh);
+          ctx.moveTo(hw - 18, hh);
+          ctx.lineTo(hw - 24, -hh);
+        }, "#38d6ff", 14, 2.4, 1.1);
+
+        // Asteroids-style triangular nose cannon turret + magenta wing accents
+        strokeVectorPath(() => {
+          ctx.moveTo(0, -hh - 11);
+          ctx.lineTo(-7, -hh);
+          ctx.lineTo(7, -hh);
+          ctx.closePath();
+          ctx.moveTo(-hw + 4, 0);
+          ctx.lineTo(-hw + 12, 0);
+          ctx.moveTo(hw - 4, 0);
+          ctx.lineTo(hw - 12, 0);
+        }, "#ff3ad4", 12, 2.1, 1.0);
+
+        ctx.restore();
+      }
+
+      function drawVectorFx() {
+        // Authentic Asteroids exploding vector line shards
+        for (const p of particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          const dx = Math.cos(p.angle) * (p.length * 0.5);
+          const dy = Math.sin(p.angle) * (p.length * 0.5);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = p.color === "#39ff14" ? "#5ef2ff" : p.color;
+          ctx.shadowColor = ctx.strokeStyle;
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(p.x - dx, p.y - dy);
+          ctx.lineTo(p.x + dx, p.y + dy);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.font = 'bold 13px "Courier New", monospace';
+        ctx.textAlign = "center";
+        for (const pop of popups) {
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          const col = pop.color === "#39ff14" ? "#7ef3ff" : pop.color;
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10;
+          ctx.fillText(pop.text, pop.x, pop.y);
+        }
+        ctx.restore();
+
+        if (damageFlash > 0) {
+          ctx.fillStyle = `rgba(255, 42, 109, ${(damageFlash * 0.25).toFixed(2)})`;
+          ctx.fillRect(0, 0, CONFIG.WIDTH, CONFIG.HEIGHT);
+        }
+      }
+
+      function render(time) {
+        ctx.save();
+        if (screenShake > 0) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        if (activeVersion === "vector") {
+          drawVectorBackground(time);
+          drawVectorCentipedes(time);
+          drawVectorEggs(time);
+          drawVectorBullets();
+          if (engine.status !== "title") {
+            drawVectorPaddle();
+          }
+          drawVectorFx();
+        } else {
+          drawBackground(time);
+          drawCentipedes(time);
+          drawEggs(time);
+          drawBullets();
+          if (engine.status !== "title") {
+            drawPaddle();
+          }
+          drawFx();
+        }
+
+        ctx.restore();
+      }
+
+      // Main Animation Loop
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        const paddleDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const shouldFire = keys.fire || pointerFireQueued;
+        pointerFireQueued = false;
+
+        engine.step(dt, {
+          paddleDir,
+          pointerX: pointerActiveX !== null ? pointerActiveX : undefined,
+          fire: shouldFire
+        });
+
+        handleEngineEvents();
+        updateFx(dt);
+        syncHudAndOverlays();
+        render(ts / 1000);
+
+        requestAnimationFrame(frame);
+      }
+
+      syncHudAndOverlays();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
