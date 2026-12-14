@@ -86,3 +86,9 @@ The full functional specification and test plan are documented in [`centipong-re
 ```bash
 node tests/test-centipong.mjs
 ```
+
+---
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
