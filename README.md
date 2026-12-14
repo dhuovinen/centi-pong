@@ -8,9 +8,11 @@
 
 ## Promo Video
 
-Watch the 27-second feature & gameplay trailer (with synthwave soundtrack, synced arcade SFX, and voiceover narration):
+Watch the 27-second feature & gameplay trailer on YouTube (with synthwave soundtrack, synced arcade SFX, and Cartesia narration):
 
-- **[`centipong-promo.mp4`](./centipong-promo.mp4)** *(click to view/download on GitHub)*
+[![Watch CentiPong Promo Video on YouTube](https://img.youtube.com/vi/TIcHtZQe588/maxresdefault.jpg)](https://youtu.be/TIcHtZQe588)
+
+**Watch on YouTube:** https://youtu.be/TIcHtZQe588
 
 ---
 
