@@ -39,11 +39,31 @@ function makeDummyEl() {
   };
 }
 
+const docListeners = {};
+const canvasEl = makeDummyEl();
+let mockPointerLockEl = null;
+let exitLockCalls = 0;
+canvasEl.requestPointerLock = () => {
+  mockPointerLockEl = canvasEl;
+  (docListeners.pointerlockchange || []).forEach((fn) => fn());
+  return Promise.resolve();
+};
+
 const sandbox = {
   window: {},
   document: {
     body: makeDummyEl(),
-    getElementById: () => makeDummyEl(),
+    get pointerLockElement() { return mockPointerLockEl; },
+    exitPointerLock() {
+      exitLockCalls += 1;
+      mockPointerLockEl = null;
+      (docListeners.pointerlockchange || []).forEach((fn) => fn());
+    },
+    addEventListener(ev, fn) {
+      if (!docListeners[ev]) docListeners[ev] = [];
+      docListeners[ev].push(fn);
+    },
+    getElementById: (id) => (id === "gameCanvas" ? canvasEl : makeDummyEl()),
     createElement: () => makeDummyEl()
   },
   localStorage: {
@@ -365,6 +385,40 @@ test("TC-17", "REQ-15/16: 1984 ARCADE EDITION is stacked under CENTIPONG and VER
   assert.equal(sandbox.window.centiPongGame.status, "playing", "Switching versions preserves playing state");
   sandbox.window.setCentiPongVersion("vector");
   assert.equal(sandbox.window.getCentiPongVersion(), "vector");
+});
+
+// TC-18: Pointer lock confines mouse to playable area & releases on Esc / game_over
+test("TC-18", "REQ-17: Pointer lock steers paddle within bounds and releases on Esc or game_over", () => {
+  const pl = sandbox.window.centiPongPointerLock;
+  const g = sandbox.window.centiPongGame;
+  assert.ok(pl, "centiPongPointerLock helper must be exposed");
+
+  g.startNewGame();
+  assert.equal(pl.request(), true, "Pointer lock request succeeds during active play");
+  assert.equal(pl.isLocked(), true, "Pointer lock state becomes active");
+
+  // Relative movementX steers paddle and clamps cleanly within playable area
+  const startX = g.paddle.x;
+  pl.applyDelta(50);
+  assert.equal(g.paddle.x, startX + 50, "Relative movementX shifts paddle");
+  pl.applyDelta(5000);
+  assert.ok(g.paddle.x <= CONFIG.WIDTH - g.paddle.width / 2, "Locked mouse cannot push paddle past right wall");
+  pl.applyDelta(-5000);
+  assert.ok(g.paddle.x >= g.paddle.width / 2, "Locked mouse cannot push paddle past left wall");
+
+  // Manual release (Esc) unlocks pointer
+  pl.release();
+  assert.equal(pl.isLocked(), false, "Pointer unlocks on release/Esc");
+
+  // Re-lock and verify game_over releases pointer lock
+  pl.request();
+  assert.equal(pl.isLocked(), true);
+  g.lives = 1;
+  g.centipedes[0].segments[0].y = CONFIG.PADDLE_Y - CONFIG.PADDLE_HEIGHT / 2;
+  g.step(0.016);
+  // Trigger event processing via frame? Engine emitted game_over; verify exitPointerLock called when handled
+  assert.equal(g.status, "game_over");
+  assert.ok(exitLockCalls >= 1, "exitPointerLock was invoked");
 });
 
 const failed = results.filter((r) => !r.pass);

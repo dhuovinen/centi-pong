@@ -645,9 +645,11 @@
       <div class="controls-hint">
         <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> or <strong>Mouse</strong>: Move &nbsp;•&nbsp;
         <kbd>Space</kbd> / <strong>Click</strong>: Fire &nbsp;•&nbsp;
+        <kbd>Esc</kbd>: Release Mouse &nbsp;•&nbsp;
         <kbd>P</kbd>: Pause
       </div>
       <div class="btn-group">
+        <button class="ctrl-btn" id="btnLockStatus" type="button" aria-pressed="false" title="Click playfield during game to lock mouse; press Esc to release">MOUSE: FREE</button>
         <button class="ctrl-btn" id="btnSound" type="button" aria-pressed="true">SFX: ON</button>
         <button class="ctrl-btn" id="btnCrt" type="button" aria-pressed="true">CRT: ON</button>
         <button class="ctrl-btn" id="btnPause" type="button" aria-pressed="false">PAUSE</button>
@@ -1526,12 +1528,14 @@
               break;
             case "wave_clear":
               saveHighScore(engine.highScore);
+              releaseMouseLock();
               waveClearHeading.textContent = `WAVE ${String(ev.wave).padStart(2, "0")} CLEARED!`;
               waveClearSummary.textContent = `All segments & eggs destroyed! Wave Bonus: +${ev.bonus} pts. Next wave speeds up!`;
               announcer.textContent = `Wave ${ev.wave} cleared!`;
               break;
             case "game_over":
               saveHighScore(engine.highScore);
+              releaseMouseLock();
               gameOverSummary.textContent = `Reached Wave ${ev.wave} • Final Score: ${ev.score} • High Score: ${ev.highScore}`;
               announcer.textContent = `Game Over. Final score ${ev.score}.`;
               break;
@@ -1567,8 +1571,13 @@
           }
         }
         if (k === "p" || e.key === "Escape") {
-          engine.togglePause();
-          syncHudAndOverlays();
+          if (e.key === "Escape" && isPointerLocked) {
+            releaseMouseLock();
+          } else {
+            engine.togglePause();
+            if (engine.status === "paused") releaseMouseLock();
+            syncHudAndOverlays();
+          }
         }
         if (k === "m") {
           toggleSound();
@@ -1588,44 +1597,125 @@
         if (e.key === " " || e.key === "ArrowUp" || k === "w") keys.fire = false;
       });
 
-      // Mouse / Touch Pointer Controls
+      // Mouse / Touch Pointer Controls + Pointer Lock Confinement
+      const btnLockStatus = document.getElementById("btnLockStatus");
+      let isPointerLocked = false;
+
+      function updateLockIndicator() {
+        isPointerLocked = Boolean(document.pointerLockElement && document.pointerLockElement === canvas);
+        if (btnLockStatus) {
+          btnLockStatus.textContent = isPointerLocked ? "MOUSE: LOCKED" : "MOUSE: FREE";
+          btnLockStatus.setAttribute("aria-pressed", String(isPointerLocked));
+        }
+      }
+
+      function requestMouseLock() {
+        if (engine.status !== "playing") return false;
+        if (!canvas || typeof canvas.requestPointerLock !== "function") return false;
+        if (document.pointerLockElement === canvas) return true;
+        try {
+          const maybePromise = canvas.requestPointerLock();
+          if (maybePromise && typeof maybePromise.catch === "function") {
+            maybePromise.catch(() => {});
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function releaseMouseLock() {
+        if (document.pointerLockElement && typeof document.exitPointerLock === "function") {
+          try {
+            document.exitPointerLock();
+          } catch (_) {}
+        }
+        updateLockIndicator();
+      }
+
+      function handleLockedMouseDelta(movementX) {
+        if (engine.status !== "playing") return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = rect.width > 0 ? CONFIG.WIDTH / rect.width : 1;
+        pointerActiveX = null;
+        engine.setPaddleX(engine.paddle.x + movementX * scale);
+      }
+
+      if (typeof document.addEventListener === "function") {
+        document.addEventListener("pointerlockchange", () => {
+          updateLockIndicator();
+          if (!isPointerLocked) {
+            pointerActiveX = null;
+          }
+        });
+        document.addEventListener("mousemove", (e) => {
+          if (engine.status === "playing" && isPointerLocked) {
+            handleLockedMouseDelta(e.movementX || 0);
+          }
+        });
+      }
+
+      window.centiPongPointerLock = {
+        isLocked: () => isPointerLocked,
+        request: requestMouseLock,
+        release: releaseMouseLock,
+        applyDelta: handleLockedMouseDelta
+      };
+
       function canvasXFromEvent(e) {
         const rect = canvas.getBoundingClientRect();
         return ((e.clientX - rect.left) / rect.width) * CONFIG.WIDTH;
       }
 
       canvas.addEventListener("pointermove", (e) => {
-        if (engine.status === "playing") {
+        if (engine.status !== "playing") return;
+        if (!isPointerLocked) {
           pointerActiveX = canvasXFromEvent(e);
         }
       });
 
       canvas.addEventListener("pointerdown", (e) => {
-        if (engine.status === "playing") {
+        if (engine.status !== "playing") return;
+        if (e.pointerType !== "touch" && !isPointerLocked) {
           pointerActiveX = canvasXFromEvent(e);
-          pointerFireQueued = true;
+          requestMouseLock();
         }
+        pointerFireQueued = true;
       });
+
+      if (btnLockStatus) {
+        btnLockStatus.addEventListener("click", () => {
+          if (isPointerLocked) {
+            releaseMouseLock();
+          } else if (engine.status === "playing") {
+            requestMouseLock();
+          }
+        });
+      }
 
       // UI Buttons
       btnStart.addEventListener("click", () => {
         engine.startNewGame();
         syncHudAndOverlays();
+        requestMouseLock();
       });
 
       btnNextWave.addEventListener("click", () => {
         engine.nextWave();
         syncHudAndOverlays();
+        requestMouseLock();
       });
 
       btnRestart.addEventListener("click", () => {
         engine.startNewGame();
         syncHudAndOverlays();
+        requestMouseLock();
       });
 
       btnResume.addEventListener("click", () => {
         engine.togglePause();
         syncHudAndOverlays();
+        if (engine.status === "playing") requestMouseLock();
       });
 
       function toggleSound() {
@@ -1644,6 +1734,11 @@
       btnCrt.addEventListener("click", toggleCrt);
       btnPause.addEventListener("click", () => {
         engine.togglePause();
+        if (engine.status === "paused") {
+          releaseMouseLock();
+        } else if (engine.status === "playing") {
+          requestMouseLock();
+        }
         syncHudAndOverlays();
       });
 

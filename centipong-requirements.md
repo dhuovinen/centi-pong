@@ -25,6 +25,7 @@
 | **REQ-14** | Synthesized Arcade Audio | Web Audio API synthesized 1980s SFX (laser, split/egg spawn, pong bounce, egg crack, egg shatter, egg hatch, life lost, wave clear, game over) with mute toggle and graceful fallback when audio is unavailable. |
 | **REQ-15** | Version Selector & Marquee Layout | `1984 ARCADE EDITION` is centered directly underneath `CENTIPONG`, and the `VERSION` dropdown sits neatly to its right (left-aligned in the marquee header) allowing seamless live switching between `Vector Grid` and `Arcade Neon` without resetting gameplay state. |
 | **REQ-16** | 2D Vector Grid Edition | Inspired by Asteroids / Tank Command vector CRT monitors and the deep-indigo / hot-magenta glow / electric-cyan grid color palette, rendered strictly in 2D: glowing cyan wireframe grid, magenta-violet horizon bloom, hollow polygonal wireframe centipede segments with vector legs/antennae, rotating wireframe polygon eggs, fractured vector cracked eggs with targeting brackets, angular vector ship-paddle, and exploding vector line-shards. |
+| **REQ-17** | Mouse Pointer Lock | Clicking Start or clicking the playfield during active gameplay engages the browser Pointer Lock API (`requestPointerLock`) so the mouse cannot leave the active playing field, steering the paddle via clamped relative `movementX` deltas. Pointer lock releases via `Esc` or automatically on `game_over`, `wave_clear`, or `paused`. |
 
 ---
 

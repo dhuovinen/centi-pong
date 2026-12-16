@@ -57,8 +57,9 @@ Use the **`VERSION`** selector in the top-right marquee (or press **`V`**) to sw
 
 | Action | Keyboard | Mouse / Touch |
 | --- | --- | --- |
-| Move Paddle | `←` / `→` or `A` / `D` | Move pointer / drag on canvas |
+| Move Paddle | `←` / `→` or `A` / `D` | Move mouse (auto-locks to playfield during play) / touch drag |
 | Fire Laser | `Space` / `↑` / `W` | Click / tap canvas |
+| Release Mouse Lock | `Esc` | Auto-releases on Game Over / Wave Clear / Pause |
 | Pause / Resume | `P` or `Esc` | `PAUSE` button |
 | Toggle SFX | `M` | `SFX` button |
 | Toggle CRT Scanlines | `C` | `CRT` button |
