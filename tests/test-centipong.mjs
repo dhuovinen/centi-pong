@@ -582,6 +582,69 @@ test("TC-26", "Docs: In-game Game Enhancements modal documents power-ups and mod
   assert.ok(html.includes("Mode 1B"), "Docs must cover Mode 1B");
 });
 
+// TC-27: Court Duel centipede advances one full level closer to target opponent on every wall hit
+test("TC-27", "Mode 1A: Centipede advances one full row closer to opponent and reverses direction on wall hit", () => {
+  const Duel = sandbox.window.CourtDuelEngine;
+  const d = new Duel({ rng: makeRng(27), p2Control: "local" });
+  d.startMatch("local");
+  d.centipedes = [{
+    id: 1,
+    dir: 1,
+    vDir: -1, // advancing upward toward P2
+    speed: 200,
+    palette: CONFIG.WAVE_PALETTES[0],
+    segments: [
+      { id: 10, x: CONFIG.WIDTH - CONFIG.WALL_MARGIN - 2, y: 380, dir: 1, color: "#39ff14", powerup: null },
+      { id: 11, x: CONFIG.WIDTH - CONFIG.WALL_MARGIN - 24, y: 380, dir: 1, color: "#39ff14", powerup: null }
+    ]
+  }];
+
+  d.step(0.05);
+  assert.equal(d.centipedes[0].segments[0].dir, -1, "Head reverses horizontal direction at right wall");
+  assert.equal(d.centipedes[0].segments[0].y, 380 - CONFIG.ROW_HEIGHT, "Advances one full row level closer to P2 (upward)");
+
+  // Now test marching downward toward P1 (+1) hitting left wall
+  d.centipedes[0].vDir = 1;
+  d.centipedes[0].segments[0].x = CONFIG.WALL_MARGIN + 2;
+  d.centipedes[0].segments[0].y = 380;
+  d.centipedes[0].segments[0].dir = -1;
+  d.step(0.05);
+  assert.equal(d.centipedes[0].segments[0].dir, 1, "Head reverses horizontal direction at left wall");
+  assert.equal(d.centipedes[0].segments[0].y, 380 + CONFIG.ROW_HEIGHT, "Advances one full row level closer to P1 (downward)");
+});
+
+// TC-28: Centipedes colliding with each other bounce back and reverse directions
+test("TC-28", "Collision: Two centipedes hitting each other bounce back and change directions", () => {
+  const g = new Engine({ rng: makeRng(28) });
+  g.startNewGame();
+  g.centipedes = [
+    {
+      id: 100,
+      dir: 1,
+      speed: 140,
+      palette: CONFIG.WAVE_PALETTES[0],
+      segments: [
+        { id: 1, x: 300, y: 200, dir: 1, color: "#39ff14", powerup: null },
+        { id: 2, x: 278, y: 200, dir: 1, color: "#39ff14", powerup: null }
+      ]
+    },
+    {
+      id: 101,
+      dir: -1,
+      speed: 140,
+      palette: CONFIG.WAVE_PALETTES[0],
+      segments: [
+        { id: 3, x: 318, y: 200, dir: -1, color: "#39ff14", powerup: null },
+        { id: 4, x: 340, y: 200, dir: -1, color: "#39ff14", powerup: null }
+      ]
+    }
+  ];
+
+  g.step(0.02);
+  assert.equal(g.centipedes[0].dir, -1, "Left centipede must bounce back and reverse to left (-1)");
+  assert.equal(g.centipedes[1].dir, 1, "Right centipede must bounce back and reverse to right (+1)");
+});
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\nSummary: ${results.length - failed.length}/${results.length} tests passed.`);
 if (failed.length > 0) {

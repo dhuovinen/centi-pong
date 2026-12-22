@@ -1035,6 +1035,63 @@
         WAVE_PALETTES
       });
 
+      function resolveCentipedeCollisions(centipedes, dt, emitFn) {
+        const minX = CONFIG.WALL_MARGIN;
+        const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
+        const hitDistSq = (CONFIG.SEG_RADIUS * 2) * (CONFIG.SEG_RADIUS * 2);
+
+        for (let i = 0; i < centipedes.length; i++) {
+          const c = centipedes[i];
+          if (c.bounceCooldown > 0) {
+            c.bounceCooldown = Math.max(0, c.bounceCooldown - dt);
+          }
+        }
+
+        for (let i = 0; i < centipedes.length; i++) {
+          const cA = centipedes[i];
+          if (cA.bounceCooldown > 0 || cA.segments.length === 0) continue;
+
+          for (let j = i + 1; j < centipedes.length; j++) {
+            const cB = centipedes[j];
+            if (cB.bounceCooldown > 0 || cB.segments.length === 0) continue;
+
+            let hitPair = null;
+            for (let a = 0; a < cA.segments.length && !hitPair; a++) {
+              const sA = cA.segments[a];
+              for (let b = 0; b < cB.segments.length; b++) {
+                const sB = cB.segments[b];
+                const dx = sA.x - sB.x;
+                const dy = sA.y - sB.y;
+                if (dx * dx + dy * dy <= hitDistSq) {
+                  hitPair = { sA, sB };
+                  break;
+                }
+              }
+            }
+
+            if (hitPair) {
+              // Bounce back and reverse direction for both colliding centipedes
+              for (const c of [cA, cB]) {
+                c.segments.reverse();
+                for (const seg of c.segments) {
+                  seg.dir = -seg.dir;
+                  seg.x = Math.max(minX, Math.min(maxX, seg.x + seg.dir * 4));
+                }
+                c.dir = c.segments[0].dir;
+                c.bounceCooldown = 0.25;
+              }
+              if (emitFn) {
+                emitFn("centipede_bounce", {
+                  x: (hitPair.sA.x + hitPair.sB.x) / 2,
+                  y: (hitPair.sA.y + hitPair.sB.y) / 2
+                });
+              }
+              break;
+            }
+          }
+        }
+      }
+
       class CentiPongEngine {
         constructor(options = {}) {
           this.rng = typeof options.rng === "function" ? options.rng : Math.random;
@@ -1498,6 +1555,8 @@
               centi.dir = centi.segments[0].dir;
             }
           }
+
+          resolveCentipedeCollisions(this.centipedes, dt, (type, payload) => this._emit(type, payload));
         }
 
         _updateEggs(dt) {
@@ -1865,23 +1924,32 @@
           }
 
           // Centipedes (each has vDir: +1 toward P1 bottom, -1 toward P2 top)
+          // Every wall hit advances one full level (ROW_HEIGHT) closer to the target opponent and reverses direction
+          const minX = CONFIG.WALL_MARGIN;
+          const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
           for (const c of this.centipedes) {
+            const dist = c.speed * safeDt;
             for (const seg of c.segments) {
-              let nx = seg.x + seg.dir * c.speed * safeDt;
-              if (nx >= CONFIG.WIDTH - CONFIG.WALL_MARGIN) {
+              let nx = seg.x + seg.dir * dist;
+              if (nx >= maxX) {
+                const overshoot = nx - maxX;
                 seg.dir = -1;
-                seg.x = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
-                seg.y += c.vDir * CONFIG.DROP_PER_BOUNCE;
-              } else if (nx <= CONFIG.WALL_MARGIN) {
+                seg.x = maxX - overshoot;
+                seg.y += c.vDir * CONFIG.ROW_HEIGHT;
+              } else if (nx <= minX) {
+                const overshoot = minX - nx;
                 seg.dir = 1;
-                seg.x = CONFIG.WALL_MARGIN;
-                seg.y += c.vDir * CONFIG.DROP_PER_BOUNCE;
+                seg.x = minX + overshoot;
+                seg.y += c.vDir * CONFIG.ROW_HEIGHT;
               } else {
                 seg.x = nx;
               }
             }
             if (c.segments.length > 0) c.dir = c.segments[0].dir;
           }
+
+          // Centipede-to-centipede collision: bounce back and reverse directions
+          resolveCentipedeCollisions(this.centipedes, safeDt, (type, payload) => this._emit(type, payload));
 
           // Eggs (Pong between P1 bottom & P2 top!)
           const p1 = this.players[1], p2 = this.players[2];
@@ -2331,6 +2399,7 @@
               this._tone({ freq: 310, endFreq: 190, duration: 0.09, type: "square", gain: 0.05, delay: 0.04 });
               break;
             case "egg_wall_bounce":
+            case "centipede_bounce":
               this._tone({ freq: 360, endFreq: 320, duration: 0.04, type: "triangle", gain: 0.05 });
               break;
             case "egg_paddle_bounce":
@@ -2837,6 +2906,9 @@
             case "centipede_split":
               spawnBurst(ev.x, ev.y, "#39ff14", 12, 160);
               spawnPopup(ev.x, ev.y - 10, "+100", "#39ff14");
+              break;
+            case "centipede_bounce":
+              spawnBurst(ev.x, ev.y, "#7ef3ff", 8, 120);
               break;
             case "segment_vaporized":
               spawnBurst(ev.x, ev.y, "#ffffff", 18, 220);
