@@ -645,6 +645,39 @@ test("TC-28", "Collision: Two centipedes hitting each other bounce back and chan
   assert.equal(g.centipedes[1].dir, 1, "Right centipede must bounce back and reverse to right (+1)");
 });
 
+// TC-29: Mode 1A spawns centipedes in both horizontal directions & locks vertical direction 50/50 on first wall hit
+test("TC-29", "Mode 1A: Centipedes start going both directions and randomly lock up/down (50/50) on first wall hit", () => {
+  const Duel = sandbox.window.CourtDuelEngine;
+  // Deterministic RNG returning 0.2 (< 0.5 -> UP / -1)
+  const dUp = new Duel({ rng: () => 0.2, p2Control: "local" });
+  dUp.startMatch("local");
+  assert.equal(dUp.centipedes.length, 2, "Should start with 2 centipedes");
+  const dirs = dUp.centipedes.map((c) => c.dir).sort((a, b) => a - b);
+  assert.equal(dirs[0], -1, "One centipede must start traveling left (-1)");
+  assert.equal(dirs[1], 1, "One centipede must start traveling right (+1)");
+  assert.equal(dUp.centipedes[0].vDir, null, "Vertical travel starts undecided before first wall hit");
+
+  // Trigger first wall hit -> locks to -1 (up)
+  const c0 = dUp.centipedes[0];
+  const yBefore = c0.segments[0].y;
+  c0.segments[0].x = CONFIG.WIDTH - CONFIG.WALL_MARGIN - 1;
+  c0.segments[0].dir = 1;
+  dUp.step(0.05);
+  assert.equal(c0.vDir, -1, "rng < 0.5 locks vertical travel UP (-1)");
+  assert.equal(c0.segments[0].y, yBefore - CONFIG.ROW_HEIGHT);
+
+  // Deterministic RNG returning 0.8 (>= 0.5 -> DOWN / +1)
+  const dDown = new Duel({ rng: () => 0.8, p2Control: "local" });
+  dDown.startMatch("local");
+  const c1 = dDown.centipedes[0];
+  const yBefore2 = c1.segments[0].y;
+  c1.segments[0].x = CONFIG.WIDTH - CONFIG.WALL_MARGIN - 1;
+  c1.segments[0].dir = 1;
+  dDown.step(0.05);
+  assert.equal(c1.vDir, 1, "rng >= 0.5 locks vertical travel DOWN (+1)");
+  assert.equal(c1.segments[0].y, yBefore2 + CONFIG.ROW_HEIGHT);
+});
+
 const failed = results.filter((r) => !r.pass);
 console.log(`\nSummary: ${results.length - failed.length}/${results.length} tests passed.`);
 if (failed.length > 0) {

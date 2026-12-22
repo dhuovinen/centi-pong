@@ -1773,15 +1773,18 @@
           this._initRoundState();
           this.status = "playing";
           this.roundWinner = null;
-          this._spawnCenterCentipede(8 + (this.round - 1) * 2, this.round % 2 === 1 ? 1 : -1);
+          const segsEach = 6 + (this.round - 1);
+          // Spawn two center centipedes traveling in both horizontal directions; vertical direction (up/down) locks 50/50 on first wall hit
+          this._spawnCenterCentipede(segsEach, null, 1, CONFIG.HEIGHT / 2 - 18);
+          this._spawnCenterCentipede(segsEach, null, -1, CONFIG.HEIGHT / 2 + 18);
           this._emit("duel_round_start", { round: this.round });
         }
 
-        _spawnCenterCentipede(count, vDir) {
+        _spawnCenterCentipede(count, vDir = null, forcedDir = null, forcedY = null) {
           const pal = this.getWavePalette();
-          const dir = this.rng() < 0.5 ? 1 : -1;
+          const dir = forcedDir !== null ? forcedDir : (this.rng() < 0.5 ? 1 : -1);
           const speed = 135 + (this.round - 1) * 18;
-          const startY = CONFIG.HEIGHT / 2;
+          const startY = forcedY !== null ? forcedY : CONFIG.HEIGHT / 2;
           const headX = CONFIG.WIDTH / 2 + dir * Math.min(180, (count * CONFIG.SEG_SPACING) / 2);
           const segments = [];
           for (let i = 0; i < count; i++) {
@@ -1923,8 +1926,8 @@
             }
           }
 
-          // Centipedes (each has vDir: +1 toward P1 bottom, -1 toward P2 top)
-          // Every wall hit advances one full level (ROW_HEIGHT) closer to the target opponent and reverses direction
+          // Centipedes (vDir: null until first wall hit -> 50% random up [-1] or down [+1], then locked for that centipede)
+          // Every wall hit advances one full level (ROW_HEIGHT) in vDir and reverses horizontal direction
           const minX = CONFIG.WALL_MARGIN;
           const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
           for (const c of this.centipedes) {
@@ -1932,11 +1935,17 @@
             for (const seg of c.segments) {
               let nx = seg.x + seg.dir * dist;
               if (nx >= maxX) {
+                if (c.vDir === null || c.vDir === undefined) {
+                  c.vDir = this.rng() < 0.5 ? -1 : 1;
+                }
                 const overshoot = nx - maxX;
                 seg.dir = -1;
                 seg.x = maxX - overshoot;
                 seg.y += c.vDir * CONFIG.ROW_HEIGHT;
               } else if (nx <= minX) {
+                if (c.vDir === null || c.vDir === undefined) {
+                  c.vDir = this.rng() < 0.5 ? -1 : 1;
+                }
                 const overshoot = minX - nx;
                 seg.dir = 1;
                 seg.x = minX + overshoot;
@@ -2086,9 +2095,10 @@
             if (c.segments.length === 0) this.centipedes.splice(ci, 1);
           }
 
-          // Respawn center centipede if court clears completely
+          // Respawn center centipedes in both directions if court clears completely
           if (this.centipedes.length === 0 && this.eggs.length === 0 && p1.lives > 0 && p2.lives > 0) {
-            this._spawnCenterCentipede(8, this.rng() < 0.5 ? 1 : -1);
+            this._spawnCenterCentipede(6, null, 1, CONFIG.HEIGHT / 2 - 18);
+            this._spawnCenterCentipede(6, null, -1, CONFIG.HEIGHT / 2 + 18);
           }
 
           // Check round end
