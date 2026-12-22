@@ -927,6 +927,12 @@
         <kbd>P</kbd>: Pause
       </div>
       <div class="btn-group">
+        <select class="version-select" id="specialsSelect" aria-label="Special segments spawn rate" title="Configure Rainbow & Flashing White special segment spawn chance">
+          <option value="0">SPECIALS: OFF</option>
+          <option value="0.25" selected>SPECIALS: RARE (25%)</option>
+          <option value="0.5">SPECIALS: NORMAL (50%)</option>
+          <option value="1">SPECIALS: HIGH (100%)</option>
+        </select>
         <button class="ctrl-btn" id="btnLockStatus" type="button" aria-pressed="false" title="Click playfield during game to lock mouse; press Esc to release">MOUSE: FREE</button>
         <button class="ctrl-btn" id="btnSound" type="button" aria-pressed="true">SFX: ON</button>
         <button class="ctrl-btn" id="btnCrt" type="button" aria-pressed="true">CRT: ON</button>
@@ -945,12 +951,20 @@
         </div>
 
         <section class="docs-section">
-          <h3>1. Power-Up Segments &amp; Per-Level Color Palettes (Live Now)</h3>
+          <h3>1. Power-Up Segments &amp; Per-Level Color Palettes (Configurable)</h3>
           <ul>
             <li><strong>Per-Level Centipede Colors:</strong> Every wave shifts the centipede to a fresh vibrant palette (Neon Lime/Cyan → Solar Gold → Hyper Magenta → Crimson Blaze → Aqua Pulse → Ultraviolet) across both <em>Vector Grid</em> and <em>Arcade Neon</em> editions.</li>
             <li><strong>🌈 Flashing Rainbow Segment (7s Additional Firepower):</strong> Shooting a flashing rainbow segment supercharges your cannon for <strong>7 seconds</strong> with rapid 3-way spread salvos.</li>
             <li><strong>✦ Flashing White Segment (7s 1-Shot Destruction):</strong> Shooting a flashing white segment activates <strong>1-Shot Destruction</strong> for <strong>7 seconds</strong> — every segment you hit is vaporized outright and does <em>not</em> turn into an egg!</li>
           </ul>
+          <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: 8px; border-top: 1px solid rgba(56,214,255,0.2);">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkFirepower" checked /> 🌈 Enable Rainbow Extra Shot
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkVaporize" checked /> ✦ Enable White 1-Shot Destroy
+            </label>
+          </div>
         </section>
 
         <section class="docs-section">
@@ -1092,11 +1106,40 @@
         }
       }
 
+      function assignSpecialSegments(segments, rng, specials) {
+        if (!segments || segments.length < 6 || !specials) return;
+        const chance = typeof specials.chance === "number" ? specials.chance : 0.25;
+        if (chance <= 0) return;
+
+        const used = new Set();
+        const tryPlace = (type, enabled) => {
+          if (!enabled) return;
+          if (chance < 1 && rng() >= chance) return;
+          const span = segments.length - 2;
+          let idx = 1 + Math.floor(rng() * span);
+          if (used.has(idx)) {
+            idx = (idx % span) + 1;
+          }
+          if (!used.has(idx)) {
+            segments[idx].powerup = type;
+            used.add(idx);
+          }
+        };
+
+        tryPlace("firepower", specials.firepower !== false);
+        tryPlace("vaporize", specials.vaporize !== false);
+      }
+
       class CentiPongEngine {
         constructor(options = {}) {
           this.rng = typeof options.rng === "function" ? options.rng : Math.random;
           this.nextEntityId = 1;
           this.highScore = Number(options.highScore) || 0;
+          this.specials = {
+            firepower: options.specials?.firepower !== false,
+            vaporize: options.specials?.vaporize !== false,
+            chance: typeof options.specials?.chance === "number" ? options.specials.chance : 0.25
+          };
           this.events = [];
           this.resetToTitle();
         }
@@ -1243,16 +1286,7 @@
           const headX = CONFIG.WALL_MARGIN + (count - 1) * CONFIG.SEG_SPACING + 12;
           const clampedHeadX = Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN - 20, headX);
           const centi = this._createCentipede(count, clampedHeadX, startY, 1, speed);
-          // Assign random Rainbow (firepower) & Flashing White (1-shot destruction) segments
-          if (centi.segments.length >= 6) {
-            const rainbowIdx = 1 + Math.floor(this.rng() * (centi.segments.length - 2));
-            centi.segments[rainbowIdx].powerup = "firepower";
-            let whiteIdx = 1 + Math.floor(this.rng() * (centi.segments.length - 2));
-            if (whiteIdx === rainbowIdx) {
-              whiteIdx = (rainbowIdx % (centi.segments.length - 2)) + 1;
-            }
-            centi.segments[whiteIdx].powerup = "vaporize";
-          }
+          assignSpecialSegments(centi.segments, this.rng, this.specials);
           this.centipedes.push(centi);
         }
 
@@ -1721,6 +1755,11 @@
           this.nextId = 1;
           this.events = [];
           this.p2Control = options.p2Control || "ai"; // 'ai' | 'local' | 'remote'
+          this.specials = {
+            firepower: options.specials?.firepower !== false,
+            vaporize: options.specials?.vaporize !== false,
+            chance: typeof options.specials?.chance === "number" ? options.specials.chance : 0.25
+          };
           this.resetMatch();
         }
 
@@ -1791,29 +1830,23 @@
             const x = Math.max(CONFIG.WALL_MARGIN, Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN, headX - dir * i * CONFIG.SEG_SPACING));
             segments.push({ id: this._uid(), x, y: startY, dir, color: pal.body, powerup: null });
           }
-          if (segments.length >= 6) {
-            const rIdx = 1 + Math.floor(this.rng() * (segments.length - 2));
-            segments[rIdx].powerup = "firepower";
-            let wIdx = 1 + Math.floor(this.rng() * (segments.length - 2));
-            if (wIdx === rIdx) wIdx = (rIdx % (segments.length - 2)) + 1;
-            segments[wIdx].powerup = "vaporize";
-          }
+          assignSpecialSegments(segments, this.rng, this.specials);
           this.centipedes.push({ id: this._uid(), dir, vDir, speed, palette: pal, segments });
         }
 
-        _spawnHatchedCentipede(targetPlayer, x) {
-          // targetPlayer 1 (bottom) -> marches down (+1); targetPlayer 2 (top) -> marches up (-1)
-          const vDir = targetPlayer === 1 ? 1 : -1;
-          const startY = targetPlayer === 1 ? CONFIG.HEIGHT * 0.44 : CONFIG.HEIGHT * 0.56;
+        _spawnHatchedCentipede(targetPlayer, x, eggVx = 1, eggVy = null) {
+          // Always travel in the exact direction the egg had traveled (both horizontally and vertically)
+          const vDir = typeof eggVy === "number" && eggVy !== 0 ? (eggVy > 0 ? 1 : -1) : (targetPlayer === 1 ? 1 : -1);
+          const dir = eggVx >= 0 ? 1 : -1;
+          const startY = vDir > 0 ? CONFIG.HEIGHT * 0.44 : CONFIG.HEIGHT * 0.56;
           const pal = this.getWavePalette();
-          const dir = this.rng() < 0.5 ? 1 : -1;
           const clampedX = Math.max(70, Math.min(CONFIG.WIDTH - 70, x));
           const segments = [];
           for (let i = 0; i < 3; i++) {
             segments.push({ id: this._uid(), x: clampedX - dir * i * CONFIG.SEG_SPACING, y: startY, dir, color: pal.body, powerup: null });
           }
           this.centipedes.push({ id: this._uid(), dir, vDir, speed: 150 + (this.round - 1) * 15, palette: pal, segments });
-          this._emit("duel_hatch", { targetPlayer, x: clampedX, y: startY });
+          this._emit("duel_hatch", { targetPlayer, x: clampedX, y: startY, dir, vDir });
         }
 
         _createEgg(x, y, preferVySign = 1) {
@@ -2001,13 +2034,13 @@
               continue;
             }
 
-            // Weaponized hatching! Past bottom -> hatches centipede marching toward P1; past top -> toward P2!
+            // Weaponized hatching! Past bottom -> hatches centipede continuing in egg's travel direction toward P1; past top -> toward P2!
             if (e.y - e.radius > CONFIG.HEIGHT) {
               this.eggs.splice(i, 1);
-              this._spawnHatchedCentipede(1, e.x);
+              this._spawnHatchedCentipede(1, e.x, e.vx, e.vy);
             } else if (e.y + e.radius < 0) {
               this.eggs.splice(i, 1);
-              this._spawnHatchedCentipede(2, e.x);
+              this._spawnHatchedCentipede(2, e.x, e.vx, e.vy);
             }
           }
 
@@ -2126,6 +2159,11 @@
           this.rng = typeof options.rng === "function" ? options.rng : Math.random;
           this.roundTimeoutSeconds = options.roundTimeoutSeconds || 60;
           this.postFirstFinishTimeout = options.postFirstFinishTimeout || 20;
+          this.specials = {
+            firepower: options.specials?.firepower !== false,
+            vaporize: options.specials?.vaporize !== false,
+            chance: typeof options.specials?.chance === "number" ? options.specials.chance : 0.25
+          };
           this.events = [];
           this.reset();
         }
@@ -2168,7 +2206,7 @@
             finishedWave: false,
             finishTime: null,
             incomingReceived: 0,
-            engine: new CentiPongEngine({ rng: this.rng })
+            engine: new CentiPongEngine({ rng: this.rng, specials: this.specials })
           }));
           this._startSynchronizedWave(this.wave);
           this._emit("elim_match_start", { wave: this.wave, players: this.players.length });
@@ -2552,24 +2590,83 @@
        * ========================================================================= */
       const HIGH_SCORE_KEY = "centipong_high_score_v1";
       const VERSION_KEY = "centipong_version_v1";
+      const SPECIALS_KEY = "centipong_specials_v1";
       const VALID_VERSIONS = ["vector", "neon"];
       let savedHi = 0;
       let activeVersion = "vector";
+      let specialsConfig = { chance: 0.25, firepower: true, vaporize: true };
       try {
         savedHi = Number(localStorage.getItem(HIGH_SCORE_KEY)) || 0;
         const storedVer = localStorage.getItem(VERSION_KEY);
         if (VALID_VERSIONS.includes(storedVer)) {
           activeVersion = storedVer;
         }
+        const storedSpec = localStorage.getItem(SPECIALS_KEY);
+        if (storedSpec) {
+          const parsed = JSON.parse(storedSpec);
+          if (parsed && typeof parsed === "object") {
+            specialsConfig = {
+              chance: typeof parsed.chance === "number" ? parsed.chance : 0.25,
+              firepower: parsed.firepower !== false,
+              vaporize: parsed.vaporize !== false
+            };
+          }
+        }
       } catch (_) {}
 
-      const engine = new CentiPongEngine({ highScore: savedHi });
-      const duelEngine = new CourtDuelEngine();
-      const elimController = new EliminationMatchController();
+      const engine = new CentiPongEngine({ highScore: savedHi, specials: specialsConfig });
+      const duelEngine = new CourtDuelEngine({ specials: specialsConfig });
+      const elimController = new EliminationMatchController({ specials: specialsConfig });
       window.centiPongGame = engine;
       window.centiPongDuel = duelEngine;
       window.centiPongElim = elimController;
       const audio = new ArcadeAudio();
+
+      const specialsSelect = document.getElementById("specialsSelect");
+      const chkFirepower = document.getElementById("chkFirepower");
+      const chkVaporize = document.getElementById("chkVaporize");
+
+      function applySpecialsConfig(next) {
+        specialsConfig = {
+          chance: typeof next.chance === "number" ? next.chance : specialsConfig.chance,
+          firepower: typeof next.firepower === "boolean" ? next.firepower : specialsConfig.firepower,
+          vaporize: typeof next.vaporize === "boolean" ? next.vaporize : specialsConfig.vaporize
+        };
+        engine.specials = { ...specialsConfig };
+        duelEngine.specials = { ...specialsConfig };
+        elimController.specials = { ...specialsConfig };
+        for (const p of elimController.players) {
+          if (p.engine) p.engine.specials = { ...specialsConfig };
+        }
+        if (specialsSelect) specialsSelect.value = String(specialsConfig.chance);
+        if (chkFirepower) chkFirepower.checked = specialsConfig.firepower;
+        if (chkVaporize) chkVaporize.checked = specialsConfig.vaporize;
+        try {
+          localStorage.setItem(SPECIALS_KEY, JSON.stringify(specialsConfig));
+        } catch (_) {}
+        return { ...specialsConfig };
+      }
+
+      window.setCentiPongSpecials = applySpecialsConfig;
+      window.getCentiPongSpecials = () => ({ ...specialsConfig });
+      applySpecialsConfig(specialsConfig);
+
+      if (specialsSelect) {
+        specialsSelect.addEventListener("change", (e) => {
+          applySpecialsConfig({ chance: Number(e.target.value) });
+          if (typeof specialsSelect.blur === "function") specialsSelect.blur();
+        });
+      }
+      if (chkFirepower) {
+        chkFirepower.addEventListener("change", (e) => {
+          applySpecialsConfig({ firepower: Boolean(e.target.checked) });
+        });
+      }
+      if (chkVaporize) {
+        chkVaporize.addEventListener("change", (e) => {
+          applySpecialsConfig({ vaporize: Boolean(e.target.checked) });
+        });
+      }
 
       let activeMode = "solo"; // 'solo' | 'duel' | 'elim'
       const cabinetEl = document.querySelector(".cabinet");

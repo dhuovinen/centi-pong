@@ -437,11 +437,11 @@ test("TC-19", "Enhancement: Each wave introduces a new centipede color palette",
 
 // TC-20: Rainbow flashing segment grants 7s Additional Firepower (3-shot spread)
 test("TC-20", "Enhancement: Shooting rainbow segment activates 7s firepower and fires 3-bullet spread", () => {
-  const g = new Engine({ rng: makeRng(20) });
+  const g = new Engine({ rng: makeRng(20), specials: { chance: 1, firepower: true, vaporize: true } });
   g.startNewGame();
   const segs = g.centipedes[0].segments;
   const rIdx = segs.findIndex((s) => s.powerup === "firepower");
-  assert.ok(rIdx >= 0, "Wave centipede must include a rainbow firepower segment");
+  assert.ok(rIdx >= 0, "Wave centipede must include a rainbow firepower segment when chance=1");
 
   g.hitCentipedeSegment(0, rIdx);
   assert.equal(g.firepowerTimer, 7.0, "Rainbow segment must grant 7.0s of additional firepower");
@@ -453,11 +453,11 @@ test("TC-20", "Enhancement: Shooting rainbow segment activates 7s firepower and 
 
 // TC-21: Flashing white segment grants 7s 1-Shot Destruction (no eggs spawned!)
 test("TC-21", "Enhancement: Shooting flashing white segment grants 7s 1-shot destruction (no eggs spawned on hit)", () => {
-  const g = new Engine({ rng: makeRng(21) });
+  const g = new Engine({ rng: makeRng(21), specials: { chance: 1, firepower: true, vaporize: true } });
   g.startNewGame();
   const segs = g.centipedes[0].segments;
   const wIdx = segs.findIndex((s) => s.powerup === "vaporize");
-  assert.ok(wIdx >= 0, "Wave centipede must include a flashing white vaporize segment");
+  assert.ok(wIdx >= 0, "Wave centipede must include a flashing white vaporize segment when chance=1");
 
   g.hitCentipedeSegment(0, wIdx);
   assert.equal(g.vaporizeTimer, 7.0, "Flashing white segment must grant 7.0s of 1-shot destruction");
@@ -676,6 +676,45 @@ test("TC-29", "Mode 1A: Centipedes start going both directions and randomly lock
   dDown.step(0.05);
   assert.equal(c1.vDir, 1, "rng >= 0.5 locks vertical travel DOWN (+1)");
   assert.equal(c1.segments[0].y, yBefore2 + CONFIG.ROW_HEIGHT);
+});
+
+// TC-30: Configurable special segments (OFF / selective toggles / chance)
+test("TC-30", "Config: Special segments (extra shot & 1-shot destroy) are configurable and default to Rare (25%)", () => {
+  assert.equal(sandbox.window.getCentiPongSpecials().chance, 0.25, "Default specials chance should be Rare (0.25)");
+
+  // chance = 0 -> zero special segments
+  const gOff = new Engine({ rng: makeRng(30), specials: { chance: 0, firepower: true, vaporize: true } });
+  gOff.startNewGame();
+  assert.ok(gOff.centipedes[0].segments.every((s) => s.powerup === null), "chance=0 spawns no special segments");
+
+  // vaporize disabled -> never spawns white 1-shot segment even at chance=1
+  const gNoVap = new Engine({ rng: makeRng(31), specials: { chance: 1, firepower: true, vaporize: false } });
+  gNoVap.startNewGame();
+  assert.ok(gNoVap.centipedes[0].segments.some((s) => s.powerup === "firepower"), "firepower still spawns when enabled");
+  assert.ok(gNoVap.centipedes[0].segments.every((s) => s.powerup !== "vaporize"), "vaporize does not spawn when disabled");
+});
+
+// TC-31: Hatched centipede always travels in the exact direction the egg had traveled
+test("TC-31", "Hatching: Hatched centipede inherits the egg's travel direction (horizontal & vertical)", () => {
+  const Duel = sandbox.window.CourtDuelEngine;
+  const d = new Duel({ rng: makeRng(32), p2Control: "local" });
+  d.startMatch("local");
+  d.centipedes = [];
+
+  // Egg moving left (-140) and down (+260) passes P1 bottom paddle -> hatched centipede goes left (-1) and down (+1)
+  d.eggs = [{ id: 50, x: 320, y: CONFIG.HEIGHT + 12, vx: -140, vy: 260, speed: 295, radius: 11, cracked: false, crackedBy: null, color: "#ffe600", pulse: 0 }];
+  d.step(0.02);
+  assert.equal(d.centipedes.length, 1);
+  assert.equal(d.centipedes[0].dir, -1, "Hatched centipede must travel left (-1) matching egg vx < 0");
+  assert.equal(d.centipedes[0].vDir, 1, "Hatched centipede must travel down (+1) matching egg vy > 0");
+
+  // Egg moving right (+160) and up (-260) passes P2 top paddle -> hatched centipede goes right (+1) and up (-1)
+  d.centipedes = [];
+  d.eggs = [{ id: 51, x: 320, y: -12, vx: 160, vy: -260, speed: 305, radius: 11, cracked: false, crackedBy: null, color: "#ffe600", pulse: 0 }];
+  d.step(0.02);
+  assert.equal(d.centipedes.length, 1);
+  assert.equal(d.centipedes[0].dir, 1, "Hatched centipede must travel right (+1) matching egg vx > 0");
+  assert.equal(d.centipedes[0].vDir, -1, "Hatched centipede must travel up (-1) matching egg vy < 0");
 });
 
 const failed = results.filter((r) => !r.pass);
