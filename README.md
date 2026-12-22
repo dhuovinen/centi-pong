@@ -48,8 +48,21 @@ Use the **`VERSION`** selector in the top-right marquee (or press **`V`**) to sw
 - **Egg Wrapping & Hatching**: Missed eggs that cross the bottom edge cost **no life** — instead, they wrap to the top of the screen and hatch a new **3-segment centipede**.
 - **Lives, Waves, Win & Lose**:
   - Start with **3 lives**; centipede segments reaching the paddle breach line deduct 1 life and are removed from play.
+  - **Per-Level Centipede Colors**: Every wave introduces a fresh color palette across both visual editions.
+  - **Power-Up Segments**:
+    - **Flashing Rainbow Segment**: Shoot it for **7 seconds of Additional Firepower** (rapid 3-way spread salvos).
+    - **Flashing White Segment**: Shoot it for **7 seconds of 1-Shot Destruction** (hit segments are vaporized directly without spawning eggs).
   - **Wave Clear (Win)**: Destroy all centipede segments and eggs to clear the wave and advance to escalating waves (faster speed + longer centipedes).
   - **Game Over (Lose)**: Lives reach `0`. High scores persist automatically in `localStorage`.
+
+---
+
+## Multiplayer Modes & In-Game Enhancements Guide
+
+Click **`★ GAME ENHANCEMENTS`** inside the cabinet at any time to read the full multiplayer design and roadmap documentation, or switch modes directly in the top bar:
+
+- **Mode 1A — Court Duel (1v1 Shared Arena)**: Player 1 (bottom, Cyan) vs. Player 2 (top, Magenta — AI Bot or Local 2P `←/→/↑`). Bounce eggs to crack them in your color and angle shots past your opponent's baseline to hatch 3-segment centipedes marching straight toward them. **Best 2 of 3 rounds**.
+- **Mode 1B — Elimination Attack (4P Synchronized Waves)**: All 4 players start the exact same wave together. The first player to clear sends **incoming Pong eggs** to active rivals and waits in sync while watching live rival mini-boards. The last player to finish (or timeout) is eliminated until all survivors advance to the next wave together. Down to the **final 2 players**, the match shifts to **Best 2 of 3 Finals**!
 
 ---
 

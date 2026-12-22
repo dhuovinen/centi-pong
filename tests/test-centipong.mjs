@@ -64,6 +64,7 @@ const sandbox = {
       docListeners[ev].push(fn);
     },
     getElementById: (id) => (id === "gameCanvas" ? canvasEl : makeDummyEl()),
+    querySelector: () => makeDummyEl(),
     createElement: () => makeDummyEl()
   },
   localStorage: {
@@ -419,6 +420,166 @@ test("TC-18", "REQ-17: Pointer lock steers paddle within bounds and releases on 
   // Trigger event processing via frame? Engine emitted game_over; verify exitPointerLock called when handled
   assert.equal(g.status, "game_over");
   assert.ok(exitLockCalls >= 1, "exitPointerLock was invoked");
+});
+
+// TC-19: Per-level distinct centipede color palettes
+test("TC-19", "Enhancement: Each wave introduces a new centipede color palette", () => {
+  const g = new Engine({ rng: makeRng(19) });
+  g.startNewGame(1);
+  const c1 = g.centipedes[0].palette.body;
+  g.startSpecificWave(2);
+  const c2 = g.centipedes[0].palette.body;
+  g.startSpecificWave(3);
+  const c3 = g.centipedes[0].palette.body;
+  assert.notEqual(c1, c2, "Wave 2 must have a different centipede color than Wave 1");
+  assert.notEqual(c2, c3, "Wave 3 must have a different centipede color than Wave 2");
+});
+
+// TC-20: Rainbow flashing segment grants 7s Additional Firepower (3-shot spread)
+test("TC-20", "Enhancement: Shooting rainbow segment activates 7s firepower and fires 3-bullet spread", () => {
+  const g = new Engine({ rng: makeRng(20) });
+  g.startNewGame();
+  const segs = g.centipedes[0].segments;
+  const rIdx = segs.findIndex((s) => s.powerup === "firepower");
+  assert.ok(rIdx >= 0, "Wave centipede must include a rainbow firepower segment");
+
+  g.hitCentipedeSegment(0, rIdx);
+  assert.equal(g.firepowerTimer, 7.0, "Rainbow segment must grant 7.0s of additional firepower");
+  g.bullets = [];
+  g.fireCooldown = 0;
+  assert.equal(g.fireBullet(), true);
+  assert.equal(g.bullets.length, 3, "Additional firepower must fire 3 spread bullets per shot");
+});
+
+// TC-21: Flashing white segment grants 7s 1-Shot Destruction (no eggs spawned!)
+test("TC-21", "Enhancement: Shooting flashing white segment grants 7s 1-shot destruction (no eggs spawned on hit)", () => {
+  const g = new Engine({ rng: makeRng(21) });
+  g.startNewGame();
+  const segs = g.centipedes[0].segments;
+  const wIdx = segs.findIndex((s) => s.powerup === "vaporize");
+  assert.ok(wIdx >= 0, "Wave centipede must include a flashing white vaporize segment");
+
+  g.hitCentipedeSegment(0, wIdx);
+  assert.equal(g.vaporizeTimer, 7.0, "Flashing white segment must grant 7.0s of 1-shot destruction");
+
+  // Clear eggs from the trigger hit, then shoot another segment while vaporizeTimer > 0
+  g.eggs = [];
+  const res = g.hitCentipedeSegment(0, 0);
+  assert.equal(res.vaporized, true, "Hit during 1-shot destruction must vaporize");
+  assert.equal(g.eggs.length, 0, "Vaporized segment must NOT turn into an egg");
+});
+
+// TC-22: Mode 1A Court Duel — color-claimed cracks & weaponized hatching
+test("TC-22", "Mode 1A: Court Duel cracks eggs in player color and hatches centipedes toward player who misses", () => {
+  const Duel = sandbox.window.CourtDuelEngine;
+  assert.ok(Duel, "CourtDuelEngine must be exposed");
+  const d = new Duel({ rng: makeRng(22), p2Control: "local" });
+  d.startMatch("local");
+  assert.equal(d.status, "playing");
+
+  // Bounce egg off P1 paddle -> cracks in Cyan (crackedBy === 1)
+  d.centipedes = [];
+  d.eggs = [{ id: 1, x: d.players[1].x, y: d.players[1].y - 16, vx: 0, vy: 260, speed: 260, radius: 11, cracked: false, crackedBy: null, color: "#ffe600", pulse: 0 }];
+  d.step(0.02);
+  assert.equal(d.eggs[0].cracked, true);
+  assert.equal(d.eggs[0].crackedBy, 1, "P1 paddle bounce cracks egg for P1");
+
+  // Egg exits top (past P2) -> hatches 3-segment centipede marching UP toward P2 (vDir === -1)
+  d.eggs = [{ id: 2, x: 300, y: -12, vx: 0, vy: -260, speed: 260, radius: 11, cracked: false, crackedBy: null, color: "#ffe600", pulse: 0 }];
+  d.step(0.02);
+  assert.equal(d.eggs.length, 0);
+  assert.equal(d.centipedes.length, 1);
+  assert.equal(d.centipedes[0].segments.length, 3);
+  assert.equal(d.centipedes[0].vDir, -1, "Egg past top baseline marches upward toward P2");
+});
+
+// TC-23: Mode 1B Elimination — synchronized waves, first finisher sends incoming & waits
+test("TC-23", "Mode 1B: First player to clear sends incoming eggs to others and waits before next wave", () => {
+  const Elim = sandbox.window.EliminationMatchController;
+  assert.ok(Elim, "EliminationMatchController must be exposed");
+  const m = new Elim({ rng: makeRng(23) });
+  m.startMatch();
+  assert.equal(m.wave, 1);
+  assert.equal(m.getAlivePlayers().length, 4);
+
+  // Human clears Wave 1 first
+  const hp = m.getHumanPlayer();
+  hp.engine.centipedes = [];
+  hp.engine.eggs = [];
+  m.step(0.016);
+
+  assert.equal(hp.finishedWave, true, "Human marked finished");
+  assert.equal(m.wave, 1, "Wave must NOT advance until other players resolve");
+  const rivals = m.players.filter((p) => !p.isHuman);
+  assert.ok(rivals.every((r) => r.incomingReceived > 0 && r.engine.eggs.length > 0), "Incoming eggs sent to all other playing rivals");
+});
+
+// TC-24: Mode 1B Elimination — last player / timeout eliminated & survivors advance together
+test("TC-24", "Mode 1B: Last player to complete (or timeout) is eliminated and survivors start Wave 2 together", () => {
+  const Elim = sandbox.window.EliminationMatchController;
+  const m = new Elim({ rng: makeRng(24), roundTimeoutSeconds: 5, postFirstFinishTimeout: 2 });
+  m.startMatch();
+
+  // Player 0 finishes first -> sends incoming eggs to 1, 2, 3
+  m.players[0].engine.centipedes = [];
+  m.players[0].engine.eggs = [];
+  m.step(0.016);
+  assert.equal(m.players[0].finishedWave, true);
+
+  // Players 1 and 2 clear their boards (including incoming eggs), leaving player 3 last!
+  for (let i = 1; i <= 2; i++) {
+    m.players[i].engine.centipedes = [];
+    m.players[i].engine.eggs = [];
+  }
+  m.step(0.016);
+  assert.equal(m.getAlivePlayers().length, 3, "Last unfinished player must be eliminated");
+  assert.equal(m.players[3].eliminated, true);
+  assert.equal(m.status, "intermission", "Survivors enter synchronized intermission");
+
+  // Intermission finishes -> all 3 survivors start Wave 2 together!
+  for (let i = 0; i < 70; i++) m.step(0.05);
+  assert.equal(m.status, "playing");
+  assert.equal(m.wave, 2);
+  assert.ok(m.getAlivePlayers().every((p) => p.engine.wave === 2), "All survivors start Wave 2 together");
+});
+
+// TC-25: Mode 1B Finals — down to 2 players switches to Best 2 of 3
+test("TC-25", "Mode 1B: Final 2 players enter Best 2 of 3 Finals and crown first to 2 wins", () => {
+  const Elim = sandbox.window.EliminationMatchController;
+  const m = new Elim({ rng: makeRng(25) });
+  m.startMatch();
+  // Eliminate 2 bots to enter Finals with 2 players
+  m.players[2].eliminated = true;
+  m.players[3].eliminated = true;
+  m.phase = "finals";
+
+  // Human wins Finals Round 1
+  m.players[0].engine.centipedes = [];
+  m.players[0].engine.eggs = [];
+  m.step(0.016);
+  assert.equal(m.players[0].finalsWins, 1);
+  assert.equal(m.status, "intermission", "Best 2 of 3 continues after 1 win");
+
+  // Advance intermission to Finals Round 2
+  for (let i = 0; i < 70; i++) m.step(0.05);
+  assert.equal(m.status, "playing");
+
+  // Human wins Finals Round 2 -> Champion!
+  m.players[0].engine.centipedes = [];
+  m.players[0].engine.eggs = [];
+  m.step(0.016);
+  assert.equal(m.players[0].finalsWins, 2);
+  assert.equal(m.status, "match_over");
+  assert.equal(m.champion.id, "p1", "First finalist to 2 wins is crowned Champion");
+});
+
+// Verify In-Game Enhancements documentation section exists
+test("TC-26", "Docs: In-game Game Enhancements modal documents power-ups and modes 1A & 1B", () => {
+  assert.ok(html.includes('id="modalDocs"'), "Enhancements documentation modal must exist");
+  assert.ok(html.includes("Flashing Rainbow Segment"), "Docs must cover Rainbow segment");
+  assert.ok(html.includes("Flashing White Segment"), "Docs must cover Flashing White segment");
+  assert.ok(html.includes("Mode 1A"), "Docs must cover Mode 1A");
+  assert.ok(html.includes("Mode 1B"), "Docs must cover Mode 1B");
 });
 
 const failed = results.filter((r) => !r.pass);

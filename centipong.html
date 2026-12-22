@@ -50,7 +50,7 @@
     /* Arcade Cabinet Frame */
     .cabinet {
       position: relative;
-      width: min(100%, 700px);
+      width: min(100%, 720px);
       background: linear-gradient(180deg, #1b132e 0%, #0d0918 100%);
       border: 3px solid #352757;
       border-radius: 18px;
@@ -60,6 +60,246 @@
         0 0 35px rgba(0, 245, 255, 0.14),
         0 0 70px rgba(255, 46, 245, 0.12),
         0 24px 60px rgba(0, 0, 0, 0.85);
+      transition: width 0.2s ease;
+    }
+
+    .cabinet.wide-elim {
+      width: min(100%, 960px);
+    }
+
+    /* Mode Selector Bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      font-family: var(--font-arcade);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: rgba(12, 8, 28, 0.9);
+      border: 1px solid #352757;
+      border-radius: 5px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      color: var(--neon-cyan);
+      border-color: var(--neon-cyan);
+      background: rgba(0, 245, 255, 0.12);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.28);
+    }
+
+    .mode-btn.docs-btn {
+      color: var(--neon-amber);
+      border-color: rgba(255, 190, 11, 0.45);
+    }
+
+    .mode-btn.docs-btn:hover {
+      background: rgba(255, 190, 11, 0.12);
+    }
+
+    /* Power-Up Live Status Strip */
+    .powerup-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 22px;
+      margin-bottom: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .powerup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: rgba(0, 0, 0, 0.55);
+      text-shadow: 0 0 8px currentColor;
+    }
+
+    .powerup-pill.rainbow {
+      color: #ffe066;
+      border-color: #ff5ce1;
+      box-shadow: 0 0 10px rgba(255, 92, 225, 0.45);
+    }
+
+    .powerup-pill.vaporize {
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Arena Row (Main Canvas + Mode 1B Opponent Sidebar) */
+    .arena-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .elim-sidebar {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 210px;
+      flex-shrink: 0;
+    }
+
+    .elim-sidebar.visible {
+      display: flex;
+    }
+
+    .elim-header-card {
+      background: rgba(5, 8, 24, 0.92);
+      border: 1px solid rgba(56, 214, 255, 0.4);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.7rem;
+      line-height: 1.45;
+      color: #d7e8ff;
+    }
+
+    .elim-phase-badge {
+      display: inline-block;
+      font-weight: 900;
+      color: var(--neon-amber);
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+    }
+
+    .rival-card {
+      background: rgba(5, 8, 24, 0.92);
+      border: 1px solid rgba(56, 214, 255, 0.3);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rival-card.eliminated {
+      opacity: 0.42;
+      border-color: rgba(255, 23, 68, 0.4);
+    }
+
+    .rival-card.cleared {
+      border-color: var(--neon-lime);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.25);
+    }
+
+    .rival-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+
+    .rival-canvas {
+      width: 100%;
+      height: 112px;
+      background: #030614;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* In-Game Enhancements Documentation Modal */
+    .docs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 2, 12, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .docs-modal.hidden {
+      display: none;
+    }
+
+    .docs-card {
+      width: min(100%, 760px);
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #110b26 0%, #070918 100%);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 0 36px rgba(0, 245, 255, 0.28);
+      text-align: left;
+      line-height: 1.55;
+      font-size: 0.84rem;
+      color: #dbe4ff;
+    }
+
+    .docs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.3);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .docs-header h2 {
+      font-size: 1.15rem;
+      letter-spacing: 0.12em;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+    }
+
+    .docs-section {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: rgba(4, 6, 20, 0.78);
+      border: 1px solid rgba(255, 92, 225, 0.25);
+      border-radius: 8px;
+    }
+
+    .docs-section h3 {
+      font-size: 0.92rem;
+      color: #ff8df0;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .docs-section ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .duel-opt-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     /* Marquee Header */
@@ -313,7 +553,7 @@
     /* CRT Screen Bezel */
     .screen-bezel {
       position: relative;
-      width: min(100%, calc(min(68dvh, 760px) * 640 / 760));
+      width: min(100%, calc(min(60dvh, 720px) * 640 / 760));
       aspect-ratio: 640 / 760;
       margin: 0 auto;
       background: #020108;
@@ -566,79 +806,117 @@
       </div>
     </header>
 
+    <nav class="mode-bar" aria-label="Game Modes and Documentation">
+      <div class="mode-tabs">
+        <button class="mode-btn active" id="modeSolo" type="button" data-mode="solo">SOLO</button>
+        <button class="mode-btn" id="modeDuel" type="button" data-mode="duel">1A: COURT DUEL (1v1)</button>
+        <button class="mode-btn" id="modeElim" type="button" data-mode="elim">1B: ELIMINATION (4P)</button>
+      </div>
+      <button class="mode-btn docs-btn" id="btnOpenDocs" type="button">★ GAME ENHANCEMENTS</button>
+    </nav>
+
     <section class="hud" aria-label="Game Status">
       <div class="hud-cell">
-        <span class="hud-label">1UP SCORE</span>
+        <span class="hud-label" id="hudLabel1">1UP SCORE</span>
         <span class="hud-value hud-score" id="hudScore">000000</span>
       </div>
       <div class="hud-cell">
-        <span class="hud-label">HI-SCORE</span>
+        <span class="hud-label" id="hudLabel2">HI-SCORE</span>
         <span class="hud-value hud-hi" id="hudHiScore">000000</span>
       </div>
       <div class="hud-cell">
-        <span class="hud-label">WAVE</span>
+        <span class="hud-label" id="hudLabel3">WAVE</span>
         <span class="hud-value hud-wave" id="hudWave">01</span>
       </div>
       <div class="hud-cell">
-        <span class="hud-label">LIVES</span>
+        <span class="hud-label" id="hudLabel4">LIVES</span>
         <div class="hud-lives" id="hudLives" aria-label="3 lives remaining"></div>
       </div>
     </section>
 
-    <div class="screen-bezel" id="screenBezel">
-      <canvas id="gameCanvas" width="640" height="760" aria-label="CentiPong Playfield"></canvas>
-      <div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
+    <div class="powerup-strip" id="powerupStrip" aria-live="polite"></div>
 
-      <!-- Title / Attract Overlay -->
-      <div class="overlay" id="overlayTitle">
-        <div class="overlay-title cyan">CENTIPONG</div>
-        <p class="overlay-sub">
-          Split the neon centipede into Pong-bouncing eggs, crack them on your paddle, and blast them before they hatch!
-        </p>
-        <div class="legend">
-          <div class="legend-item">
-            <span class="dot centi"></span>
-            <span><strong>Centipede:</strong> Shoot to split; tail reverses. Don't let it reach your paddle!</span>
+    <div class="arena-row">
+      <div class="screen-bezel" id="screenBezel">
+        <canvas id="gameCanvas" width="640" height="760" aria-label="CentiPong Playfield"></canvas>
+        <div class="crt-overlay" id="crtOverlay" aria-hidden="true"></div>
+
+        <!-- Title / Attract Overlay -->
+        <div class="overlay" id="overlayTitle">
+          <div class="overlay-title cyan" id="titleHeading">CENTIPONG</div>
+          <p class="overlay-sub" id="titleSub">
+            Split the neon centipede into Pong-bouncing eggs, crack them on your paddle, and blast them before they hatch!
+          </p>
+          <div class="legend" id="titleLegend">
+            <div class="legend-item">
+              <span class="dot centi"></span>
+              <span><strong>Centipede:</strong> Shoot to split; tail reverses. New colors every wave!</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot egg"></span>
+              <span><strong>Intact Egg:</strong> Shot &amp; solo segments turn into Pong balls. Armored vs. lasers!</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot cracked"></span>
+              <span><strong>Cracked Egg:</strong> Bounce on paddle to crack, then shoot to destroy!</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot hatch"></span>
+              <span><strong>Power Segments:</strong> 🌈 Rainbow = 7s Triple Firepower • ✦ White = 7s 1-Shot Destroy!</span>
+            </div>
           </div>
-          <div class="legend-item">
-            <span class="dot egg"></span>
-            <span><strong>Intact Egg:</strong> Shot &amp; solo segments turn into Pong balls. Armored vs. lasers!</span>
+          <div class="duel-opt-row hidden" id="duelControlsRow">
+            <button class="ctrl-btn" id="btnDuelAI" type="button" aria-pressed="true">VS AI BOT</button>
+            <button class="ctrl-btn" id="btnDuelLocal" type="button" aria-pressed="false">2P LOCAL (P2: ←/→/↑)</button>
           </div>
-          <div class="legend-item">
-            <span class="dot cracked"></span>
-            <span><strong>Cracked Egg:</strong> Bounce on paddle to crack, then shoot to destroy!</span>
-          </div>
-          <div class="legend-item">
-            <span class="dot hatch"></span>
-            <span><strong>Bottom Wrap:</strong> Missed eggs cost no life, but hatch a 3-segment centipede at top!</span>
-          </div>
+          <button class="arcade-btn" id="btnStart" type="button">INSERT COIN / START</button>
+          <div class="blink">PRESS SPACE OR CLICK TO PLAY</div>
         </div>
-        <button class="arcade-btn" id="btnStart" type="button">INSERT COIN / START</button>
-        <div class="blink">PRESS SPACE OR CLICK TO PLAY</div>
+
+        <!-- Wave Clear / Win / Round Over Overlay -->
+        <div class="overlay hidden" id="overlayWaveClear">
+          <div class="overlay-title lime" id="waveClearHeading">WAVE 01 CLEARED!</div>
+          <p class="overlay-sub" id="waveClearSummary">All centipede segments and eggs destroyed!</p>
+          <button class="arcade-btn" id="btnNextWave" type="button">NEXT WAVE</button>
+          <div class="blink" id="waveClearBlink">PRESS SPACE FOR NEXT WAVE</div>
+        </div>
+
+        <!-- Game Over / Match Over Overlay -->
+        <div class="overlay hidden" id="overlayGameOver">
+          <div class="overlay-title red" id="gameOverHeading">GAME OVER</div>
+          <p class="overlay-sub" id="gameOverSummary">Final Score: 0</p>
+          <button class="arcade-btn" id="btnRestart" type="button">PLAY AGAIN</button>
+          <div class="blink">PRESS SPACE TO RETRY</div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="overlayPause">
+          <div class="overlay-title amber">PAUSED</div>
+          <p class="overlay-sub">Take a breather, arcade ace.</p>
+          <button class="arcade-btn" id="btnResume" type="button">RESUME</button>
+        </div>
       </div>
 
-      <!-- Wave Clear / Win Overlay -->
-      <div class="overlay hidden" id="overlayWaveClear">
-        <div class="overlay-title lime" id="waveClearHeading">WAVE 01 CLEARED!</div>
-        <p class="overlay-sub" id="waveClearSummary">All centipede segments and eggs destroyed!</p>
-        <button class="arcade-btn" id="btnNextWave" type="button">NEXT WAVE</button>
-        <div class="blink">PRESS SPACE FOR NEXT WAVE</div>
-      </div>
-
-      <!-- Game Over Overlay -->
-      <div class="overlay hidden" id="overlayGameOver">
-        <div class="overlay-title red">GAME OVER</div>
-        <p class="overlay-sub" id="gameOverSummary">Final Score: 0</p>
-        <button class="arcade-btn" id="btnRestart" type="button">PLAY AGAIN</button>
-        <div class="blink">PRESS SPACE TO RETRY</div>
-      </div>
-
-      <!-- Pause Overlay -->
-      <div class="overlay hidden" id="overlayPause">
-        <div class="overlay-title amber">PAUSED</div>
-        <p class="overlay-sub">Take a breather, arcade ace.</p>
-        <button class="arcade-btn" id="btnResume" type="button">RESUME</button>
-      </div>
+      <!-- Mode 1B Side-by-Side Live Opponent Mini-Boards -->
+      <aside class="elim-sidebar" id="elimSidebar" aria-label="Elimination Opponents">
+        <div class="elim-header-card">
+          <div class="elim-phase-badge" id="elimPhaseLabel">ELIMINATION • WAVE 01</div>
+          <div id="elimStatusLine">4 players alive • Clear wave fast!</div>
+          <div id="elimTimerLine" style="color: #ffe066; margin-top: 2px;">TIME: 60s</div>
+        </div>
+        <div class="rival-card" id="rivalCard0">
+          <div class="rival-meta"><span id="rivalName0">VEX-84</span><span id="rivalState0">PLAYING</span></div>
+          <canvas class="rival-canvas" id="rivalCanvas0" width="160" height="112"></canvas>
+        </div>
+        <div class="rival-card" id="rivalCard1">
+          <div class="rival-meta"><span id="rivalName1">TRONIC</span><span id="rivalState1">PLAYING</span></div>
+          <canvas class="rival-canvas" id="rivalCanvas1" width="160" height="112"></canvas>
+        </div>
+        <div class="rival-card" id="rivalCard2">
+          <div class="rival-meta"><span id="rivalName2">NOVA-X</span><span id="rivalState2">PLAYING</span></div>
+          <canvas class="rival-canvas" id="rivalCanvas2" width="160" height="112"></canvas>
+        </div>
+      </aside>
     </div>
 
     <footer class="controls-bar">
@@ -657,6 +935,54 @@
     </footer>
 
     <div class="sr-only" id="ariaAnnouncer" aria-live="polite"></div>
+
+    <!-- In-Game Game Enhancements & Multiplayer Documentation Modal -->
+    <div class="docs-modal hidden" id="modalDocs" role="dialog" aria-modal="true" aria-labelledby="docsModalTitle">
+      <div class="docs-card">
+        <div class="docs-header">
+          <h2 id="docsModalTitle">★ CentiPong — Game Enhancements &amp; Multiplayer Guide</h2>
+          <button class="ctrl-btn" id="btnCloseDocs" type="button">CLOSE [ESC]</button>
+        </div>
+
+        <section class="docs-section">
+          <h3>1. Power-Up Segments &amp; Per-Level Color Palettes (Live Now)</h3>
+          <ul>
+            <li><strong>Per-Level Centipede Colors:</strong> Every wave shifts the centipede to a fresh vibrant palette (Neon Lime/Cyan → Solar Gold → Hyper Magenta → Crimson Blaze → Aqua Pulse → Ultraviolet) across both <em>Vector Grid</em> and <em>Arcade Neon</em> editions.</li>
+            <li><strong>🌈 Flashing Rainbow Segment (7s Additional Firepower):</strong> Shooting a flashing rainbow segment supercharges your cannon for <strong>7 seconds</strong> with rapid 3-way spread salvos.</li>
+            <li><strong>✦ Flashing White Segment (7s 1-Shot Destruction):</strong> Shooting a flashing white segment activates <strong>1-Shot Destruction</strong> for <strong>7 seconds</strong> — every segment you hit is vaporized outright and does <em>not</em> turn into an egg!</li>
+          </ul>
+        </section>
+
+        <section class="docs-section">
+          <h3>2. Mode 1A — Head-to-Head "Court Duel" (1v1 Shared Arena)</h3>
+          <ul>
+            <li><strong>Shared Pong × Centipede Arena:</strong> Player 1 (Cyan) defends the bottom while Player 2 (Magenta — AI Bot or Local 2P) defends the top, with centipedes weaving across the center zone.</li>
+            <li><strong>Weaponized Hatching:</strong> Angle Pong bank shots off your paddle to force eggs past your rival's baseline — missed eggs hatch a <strong>3-segment centipede marching straight toward your opponent</strong>!</li>
+            <li><strong>Color-Claimed Cracks:</strong> Bouncing an egg cracks it in your color (Cyan or Magenta). Blast your own cracked egg for +150 pts, or steal your rival's cracked egg for +100 pts.</li>
+            <li><strong>Best 2 of 3 Rounds:</strong> First player to win 2 rounds takes the match.</li>
+          </ul>
+        </section>
+
+        <section class="docs-section">
+          <h3>3. Mode 1B — Side-by-Side "Elimination Attack" (4-Player Synchronized Waves)</h3>
+          <ul>
+            <li><strong>Synchronized Levels:</strong> All players start the exact same wave (same length, speed, and level color) simultaneously.</li>
+            <li><strong>First Finisher Sends Incoming:</strong> The first player to clear the wave launches a burst of <strong>incoming Pong eggs</strong> onto every still-playing rival's board, then waits in sync while watching live opponent mini-boards.</li>
+            <li><strong>Elimination &amp; Timeout:</strong> The last player to finish (or anyone who runs out of lives or hits the round timeout) is <strong>eliminated</strong>. Survivors advance together to the next wave!</li>
+            <li><strong>Final 2 Players → Best 2 of 3 Finals:</strong> Once narrowed down to 2 players, the match switches to a high-stakes <strong>Best 2 out of 3</strong> championship!</li>
+          </ul>
+        </section>
+
+        <section class="docs-section">
+          <h3>4. Engagement &amp; Future Networked Roadmap</h3>
+          <ul>
+            <li><strong>2-Player Co-op "Assist &amp; Rival Score":</strong> Shared bottom defense against 20+ segment boss centipedes with Pass-to-Crack <code>2× ASSIST</code> bonuses and wave MVP crowns.</li>
+            <li><strong>Sudden Death Overdrive &amp; Last-Life Overcharge:</strong> Escalating wall-drop pressure on long rounds plus +20% fire rate on your final life for clutch comebacks.</li>
+            <li><strong>Zero-Login Online Rooms &amp; Rankings:</strong> Shareable 4-letter room codes (WebRTC/WebSockets), spectator mode, daily high-score leaderboards, and rank tiers (Bronze → Neon → Vector Master).</li>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -666,6 +992,15 @@
       /* =========================================================================
        * 1. PURE GAME ENGINE (Deterministic & Testable)
        * ========================================================================= */
+      const WAVE_PALETTES = Object.freeze([
+        { name: "NEON LIME",    body: "#39ff14", alt: "#1ed760", head: "#7dff2b", vec: "#38d6ff", vecHead: "#5ef2ff" },
+        { name: "SOLAR GOLD",   body: "#ffbe0b", alt: "#ff9500", head: "#fff066", vec: "#ffbe0b", vecHead: "#fff066" },
+        { name: "HYPER MAGENTA",body: "#ff2ef5", alt: "#c41eff", head: "#ff8df8", vec: "#ff4df0", vecHead: "#ff9eff" },
+        { name: "CRIMSON BLAZE",body: "#ff3355", alt: "#ff5e3a", head: "#ff8899", vec: "#ff4466", vecHead: "#ff99aa" },
+        { name: "AQUA PULSE",   body: "#00f5d4", alt: "#00bbf9", head: "#9bf6ff", vec: "#00f5d4", vecHead: "#a8ffef" },
+        { name: "ULTRAVIOLET",  body: "#9b5de5", alt: "#6c3ce9", head: "#d0a8ff", vec: "#b370ff", vecHead: "#e0c2ff" }
+      ]);
+
       const CONFIG = Object.freeze({
         WIDTH: 640,
         HEIGHT: 760,
@@ -683,6 +1018,7 @@
         BULLET_RADIUS: 4,
         FIRE_COOLDOWN: 0.16,
         MAX_BULLETS: 6,
+        POWERUP_DURATION: 7.0,
         EGG_RADIUS: 11,
         EGG_BASE_SPEED: 235,
         INITIAL_LIVES: 3,
@@ -695,7 +1031,8 @@
         CENTIPEDE_MAX_SPEED: 285,
         CENTIPEDE_COLOR: "#39ff14",
         EGG_INTACT_COLORS: ["#ff2ef5", "#ffe600", "#00f5ff"],
-        EGG_CRACKED_COLOR: "#ff4d00"
+        EGG_CRACKED_COLOR: "#ff4d00",
+        WAVE_PALETTES
       });
 
       class CentiPongEngine {
@@ -737,13 +1074,19 @@
           this.eggs = [];
           this.bullets = [];
           this.fireCooldown = 0;
+          this.firepowerTimer = 0;
+          this.vaporizeTimer = 0;
           this.time = 0;
           this.events = [];
         }
 
-        startNewGame() {
+        getWavePalette(wave = this.wave) {
+          return WAVE_PALETTES[(Math.max(1, wave) - 1) % WAVE_PALETTES.length];
+        }
+
+        startNewGame(startWave = 1) {
           this.score = 0;
-          this.wave = 1;
+          this.wave = startWave;
           this.lives = CONFIG.INITIAL_LIVES;
           this.paddle.x = CONFIG.WIDTH / 2;
           this.paddle.recoil = 0;
@@ -751,6 +1094,8 @@
           this.eggs = [];
           this.centipedes = [];
           this.fireCooldown = 0;
+          this.firepowerTimer = 0;
+          this.vaporizeTimer = 0;
           this.status = "playing";
           this._spawnWaveCentipede(this.wave);
           this._emit("game_start", { wave: this.wave });
@@ -763,10 +1108,47 @@
           this.eggs = [];
           this.centipedes = [];
           this.fireCooldown = 0;
+          this.firepowerTimer = 0;
+          this.vaporizeTimer = 0;
           this.status = "playing";
           this._spawnWaveCentipede(this.wave);
           this._emit("wave_start", { wave: this.wave });
           return true;
+        }
+
+        startSpecificWave(waveNum) {
+          this.wave = waveNum;
+          this.bullets = [];
+          this.eggs = [];
+          this.centipedes = [];
+          this.fireCooldown = 0;
+          this.firepowerTimer = 0;
+          this.vaporizeTimer = 0;
+          this.status = "playing";
+          this._spawnWaveCentipede(this.wave);
+          this._emit("wave_start", { wave: this.wave });
+        }
+
+        injectIncoming(count = 2) {
+          if (this.status !== "playing") return 0;
+          let added = 0;
+          for (let i = 0; i < count; i++) {
+            const x = 90 + this.rng() * (CONFIG.WIDTH - 180);
+            const y = CONFIG.TOP_BOUND + 24 + i * 14;
+            const speed = CONFIG.EGG_BASE_SPEED + (this.wave - 1) * 10;
+            const signX = this.rng() < 0.5 ? -1 : 1;
+            const egg = this._createEgg(x, y, {
+              vx: signX * speed * 0.65,
+              vy: speed * 0.8,
+              speed
+            });
+            this.eggs.push(egg);
+            added++;
+          }
+          if (added > 0) {
+            this._emit("incoming_attack", { count: added });
+          }
+          return added;
         }
 
         togglePause() {
@@ -803,13 +1185,25 @@
           const startY = CONFIG.TOP_BOUND + CONFIG.SEG_RADIUS + 8;
           const headX = CONFIG.WALL_MARGIN + (count - 1) * CONFIG.SEG_SPACING + 12;
           const clampedHeadX = Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN - 20, headX);
-          this.centipedes.push(this._createCentipede(count, clampedHeadX, startY, 1, speed));
+          const centi = this._createCentipede(count, clampedHeadX, startY, 1, speed);
+          // Assign random Rainbow (firepower) & Flashing White (1-shot destruction) segments
+          if (centi.segments.length >= 6) {
+            const rainbowIdx = 1 + Math.floor(this.rng() * (centi.segments.length - 2));
+            centi.segments[rainbowIdx].powerup = "firepower";
+            let whiteIdx = 1 + Math.floor(this.rng() * (centi.segments.length - 2));
+            if (whiteIdx === rainbowIdx) {
+              whiteIdx = (rainbowIdx % (centi.segments.length - 2)) + 1;
+            }
+            centi.segments[whiteIdx].powerup = "vaporize";
+          }
+          this.centipedes.push(centi);
         }
 
         _createCentipede(count, headX, startY, dir, speed) {
           const segments = [];
           const minX = CONFIG.WALL_MARGIN;
           const maxX = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
+          const pal = this.getWavePalette(this.wave);
           for (let i = 0; i < count; i++) {
             const rawX = headX - dir * i * CONFIG.SEG_SPACING;
             const x = Math.max(minX, Math.min(maxX, rawX));
@@ -818,13 +1212,15 @@
               x,
               y: startY,
               dir,
-              color: CONFIG.CENTIPEDE_COLOR
+              color: pal.body,
+              powerup: null
             });
           }
           return {
             id: this._uid(),
             dir,
             speed,
+            palette: pal,
             segments
           };
         }
@@ -843,7 +1239,8 @@
             vy = signY * Math.cos(angle) * speed;
           }
 
-          const palette = CONFIG.EGG_INTACT_COLORS;
+          const waveBody = this.getWavePalette(this.wave).body;
+          const palette = CONFIG.EGG_INTACT_COLORS.filter((c) => c !== waveBody);
           const color = palette[Math.floor(this.rng() * palette.length) % palette.length];
           return {
             id: this._uid(),
@@ -880,26 +1277,40 @@
         fireBullet() {
           if (this.status !== "playing") return false;
           if (this.fireCooldown > 0) return false;
-          if (this.bullets.length >= CONFIG.MAX_BULLETS) return false;
+          const boosted = this.firepowerTimer > 0;
+          const maxB = boosted ? 15 : CONFIG.MAX_BULLETS;
+          if (this.bullets.length >= maxB) return false;
 
-          this.bullets.push({
-            id: this._uid(),
-            x: this.paddle.x,
-            y: this.paddle.y - this.paddle.height / 2 - 6,
-            vy: -CONFIG.BULLET_SPEED,
-            radius: CONFIG.BULLET_RADIUS
-          });
-          this.fireCooldown = CONFIG.FIRE_COOLDOWN;
+          const baseY = this.paddle.y - this.paddle.height / 2 - 6;
+          if (boosted) {
+            // Additional Firepower: 3-way rapid spread salvo
+            this.bullets.push(
+              { id: this._uid(), x: this.paddle.x, y: baseY, vx: 0, vy: -CONFIG.BULLET_SPEED * 1.1, radius: CONFIG.BULLET_RADIUS, boosted: true },
+              { id: this._uid(), x: this.paddle.x - 16, y: baseY + 2, vx: -110, vy: -CONFIG.BULLET_SPEED * 1.05, radius: CONFIG.BULLET_RADIUS, boosted: true },
+              { id: this._uid(), x: this.paddle.x + 16, y: baseY + 2, vx: 110, vy: -CONFIG.BULLET_SPEED * 1.05, radius: CONFIG.BULLET_RADIUS, boosted: true }
+            );
+            this.fireCooldown = CONFIG.FIRE_COOLDOWN * 0.6;
+          } else {
+            this.bullets.push({
+              id: this._uid(),
+              x: this.paddle.x,
+              y: baseY,
+              vx: 0,
+              vy: -CONFIG.BULLET_SPEED,
+              radius: CONFIG.BULLET_RADIUS,
+              boosted: false
+            });
+            this.fireCooldown = CONFIG.FIRE_COOLDOWN;
+          }
           this.paddle.recoil = 1;
-          this._emit("fire", { x: this.paddle.x, y: this.paddle.y - 10 });
+          this._emit("fire", { x: this.paddle.x, y: this.paddle.y - 10, boosted });
           return true;
         }
 
         /**
          * Splits centipede at `segIndex`.
-         * - Hit segment `segIndex` itself becomes an intact egg (color changed, randomized Pong trajectory).
-         * - Front (`0 .. segIndex - 1`): continues in original direction if length >= 2; becomes an egg if length === 1.
-         * - Tail (`segIndex + 1 .. N - 1`): reverses direction if length >= 2; becomes an egg if length === 1.
+         * - Normal mode: Hit segment & any 1-segment remainders become Pong-bouncing eggs; front continues, tail reverses.
+         * - 1-Shot Destruction (`vaporizeTimer > 0`): Hit segment & 1-segment remainders are destroyed directly (NO eggs spawned!).
          */
         hitCentipedeSegment(centipedeIndex, segIndex) {
           const centi = this.centipedes[centipedeIndex];
@@ -908,6 +1319,7 @@
           const hitSeg = centi.segments[segIndex];
           const frontSegs = centi.segments.slice(0, segIndex);
           const tailSegs = centi.segments.slice(segIndex + 1);
+          const isVaporizing = this.vaporizeTimer > 0;
 
           // Remove original centipede
           this.centipedes.splice(centipedeIndex, 1);
@@ -915,32 +1327,40 @@
           const spawnedEggs = [];
           const spawnedCentipedes = [];
 
-          // 1. Hit segment itself becomes an egg
-          const hitEgg = this._createEgg(hitSeg.x, hitSeg.y);
-          this.eggs.push(hitEgg);
-          spawnedEggs.push(hitEgg);
+          // 1. Hit segment: destroy outright if 1-Shot Destruction active, else convert to egg
+          let hitEgg = null;
+          if (!isVaporizing) {
+            hitEgg = this._createEgg(hitSeg.x, hitSeg.y);
+            this.eggs.push(hitEgg);
+            spawnedEggs.push(hitEgg);
+          }
 
-          // 2. Front piece continues if length >= 2, else single segment becomes an egg
+          // 2. Front piece continues if length >= 2; length 1 becomes egg (or vaporizes)
           if (frontSegs.length === 1) {
-            const soloEgg = this._createEgg(frontSegs[0].x, frontSegs[0].y);
-            this.eggs.push(soloEgg);
-            spawnedEggs.push(soloEgg);
+            if (!isVaporizing) {
+              const soloEgg = this._createEgg(frontSegs[0].x, frontSegs[0].y);
+              this.eggs.push(soloEgg);
+              spawnedEggs.push(soloEgg);
+            }
           } else if (frontSegs.length >= 2) {
             const frontCenti = {
               id: this._uid(),
               dir: frontSegs[0].dir,
               speed: centi.speed,
+              palette: centi.palette,
               segments: frontSegs
             };
             this.centipedes.push(frontCenti);
             spawnedCentipedes.push(frontCenti);
           }
 
-          // 3. Tail piece reverses direction if length >= 2, else single segment becomes an egg
+          // 3. Tail piece reverses direction if length >= 2; length 1 becomes egg (or vaporizes)
           if (tailSegs.length === 1) {
-            const soloEgg = this._createEgg(tailSegs[0].x, tailSegs[0].y);
-            this.eggs.push(soloEgg);
-            spawnedEggs.push(soloEgg);
+            if (!isVaporizing) {
+              const soloEgg = this._createEgg(tailSegs[0].x, tailSegs[0].y);
+              this.eggs.push(soloEgg);
+              spawnedEggs.push(soloEgg);
+            }
           } else if (tailSegs.length >= 2) {
             const reversedTail = tailSegs.slice().reverse().map((s) => ({
               ...s,
@@ -950,14 +1370,24 @@
               id: this._uid(),
               dir: reversedTail[0].dir,
               speed: centi.speed,
+              palette: centi.palette,
               segments: reversedTail
             };
             this.centipedes.push(tailCenti);
             spawnedCentipedes.push(tailCenti);
           }
 
-          this._addScore(100);
-          this._emit("centipede_split", {
+          // Grant 7-second power-up if the shot segment was a Rainbow or Flashing White segment
+          if (hitSeg.powerup === "firepower") {
+            this.firepowerTimer = CONFIG.POWERUP_DURATION;
+            this._emit("powerup_firepower", { x: hitSeg.x, y: hitSeg.y, duration: CONFIG.POWERUP_DURATION });
+          } else if (hitSeg.powerup === "vaporize") {
+            this.vaporizeTimer = CONFIG.POWERUP_DURATION;
+            this._emit("powerup_vaporize", { x: hitSeg.x, y: hitSeg.y, duration: CONFIG.POWERUP_DURATION });
+          }
+
+          this._addScore(isVaporizing ? 125 : 100);
+          this._emit(isVaporizing ? "segment_vaporized" : "centipede_split", {
             x: hitSeg.x,
             y: hitSeg.y,
             eggsSpawned: spawnedEggs.length,
@@ -965,7 +1395,7 @@
           });
 
           this._checkWinOrLose();
-          return { hitEgg, spawnedEggs, spawnedCentipedes };
+          return { hitEgg, spawnedEggs, spawnedCentipedes, vaporized: isVaporizing };
         }
 
         getTotalSegments() {
@@ -1000,6 +1430,12 @@
           if (this.fireCooldown > 0) {
             this.fireCooldown = Math.max(0, this.fireCooldown - safeDt);
           }
+          if (this.firepowerTimer > 0) {
+            this.firepowerTimer = Math.max(0, this.firepowerTimer - safeDt);
+          }
+          if (this.vaporizeTimer > 0) {
+            this.vaporizeTimer = Math.max(0, this.vaporizeTimer - safeDt);
+          }
           if (this.paddle.recoil > 0) {
             this.paddle.recoil = Math.max(0, this.paddle.recoil - safeDt * 7);
           }
@@ -1026,8 +1462,9 @@
         _updateBullets(dt) {
           for (let i = this.bullets.length - 1; i >= 0; i--) {
             const b = this.bullets[i];
+            b.x += (b.vx || 0) * dt;
             b.y += b.vy * dt;
-            if (b.y + b.radius < CONFIG.TOP_BOUND) {
+            if (b.y + b.radius < CONFIG.TOP_BOUND || b.x < -10 || b.x > CONFIG.WIDTH + 10) {
               this.bullets.splice(i, 1);
             }
           }
@@ -1217,6 +1654,632 @@
       window.CentiPongEngine = CentiPongEngine;
 
       /* =========================================================================
+       * 1B. MODE 1A: HEAD-TO-HEAD "COURT DUEL" (1v1 Shared Arena, Best 2 of 3)
+       * ========================================================================= */
+      class CourtDuelEngine {
+        constructor(options = {}) {
+          this.rng = typeof options.rng === "function" ? options.rng : Math.random;
+          this.nextId = 1;
+          this.events = [];
+          this.p2Control = options.p2Control || "ai"; // 'ai' | 'local' | 'remote'
+          this.resetMatch();
+        }
+
+        _uid() { return this.nextId++; }
+        _emit(type, payload = {}) { this.events.push({ type, ...payload }); }
+        drainEvents() { const out = this.events; this.events = []; return out; }
+
+        getWavePalette() {
+          return WAVE_PALETTES[(Math.max(1, this.round) - 1) % WAVE_PALETTES.length];
+        }
+
+        resetMatch() {
+          this.status = "title"; // 'title' | 'playing' | 'round_over' | 'match_over' | 'paused'
+          this.round = 1;
+          this.roundWins = { 1: 0, 2: 0 };
+          this.matchWinner = null;
+          this.roundWinner = null;
+          this.roundTimer = 0;
+          this._initRoundState();
+        }
+
+        startMatch(p2Control = this.p2Control) {
+          this.p2Control = p2Control;
+          this.round = 1;
+          this.roundWins = { 1: 0, 2: 0 };
+          this.matchWinner = null;
+          this.roundWinner = null;
+          this._startRound();
+        }
+
+        nextRound() {
+          if (this.status !== "round_over") return false;
+          this.round += 1;
+          this._startRound();
+          return true;
+        }
+
+        _initRoundState() {
+          this.players = {
+            1: { id: 1, x: CONFIG.WIDTH / 2, y: CONFIG.PADDLE_Y, width: 102, height: 14, lives: 3, score: 0, cooldown: 0, recoil: 0, firepowerTimer: 0, vaporizeTimer: 0, color: "#00f5ff" },
+            2: { id: 2, x: CONFIG.WIDTH / 2, y: 54, width: 102, height: 14, lives: 3, score: 0, cooldown: 0, recoil: 0, firepowerTimer: 0, vaporizeTimer: 0, color: "#ff2ef5" }
+          };
+          this.centipedes = [];
+          this.eggs = [];
+          this.bullets = [];
+          this.time = 0;
+        }
+
+        _startRound() {
+          this._initRoundState();
+          this.status = "playing";
+          this.roundWinner = null;
+          this._spawnCenterCentipede(8 + (this.round - 1) * 2, this.round % 2 === 1 ? 1 : -1);
+          this._emit("duel_round_start", { round: this.round });
+        }
+
+        _spawnCenterCentipede(count, vDir) {
+          const pal = this.getWavePalette();
+          const dir = this.rng() < 0.5 ? 1 : -1;
+          const speed = 135 + (this.round - 1) * 18;
+          const startY = CONFIG.HEIGHT / 2;
+          const headX = CONFIG.WIDTH / 2 + dir * Math.min(180, (count * CONFIG.SEG_SPACING) / 2);
+          const segments = [];
+          for (let i = 0; i < count; i++) {
+            const x = Math.max(CONFIG.WALL_MARGIN, Math.min(CONFIG.WIDTH - CONFIG.WALL_MARGIN, headX - dir * i * CONFIG.SEG_SPACING));
+            segments.push({ id: this._uid(), x, y: startY, dir, color: pal.body, powerup: null });
+          }
+          if (segments.length >= 6) {
+            const rIdx = 1 + Math.floor(this.rng() * (segments.length - 2));
+            segments[rIdx].powerup = "firepower";
+            let wIdx = 1 + Math.floor(this.rng() * (segments.length - 2));
+            if (wIdx === rIdx) wIdx = (rIdx % (segments.length - 2)) + 1;
+            segments[wIdx].powerup = "vaporize";
+          }
+          this.centipedes.push({ id: this._uid(), dir, vDir, speed, palette: pal, segments });
+        }
+
+        _spawnHatchedCentipede(targetPlayer, x) {
+          // targetPlayer 1 (bottom) -> marches down (+1); targetPlayer 2 (top) -> marches up (-1)
+          const vDir = targetPlayer === 1 ? 1 : -1;
+          const startY = targetPlayer === 1 ? CONFIG.HEIGHT * 0.44 : CONFIG.HEIGHT * 0.56;
+          const pal = this.getWavePalette();
+          const dir = this.rng() < 0.5 ? 1 : -1;
+          const clampedX = Math.max(70, Math.min(CONFIG.WIDTH - 70, x));
+          const segments = [];
+          for (let i = 0; i < 3; i++) {
+            segments.push({ id: this._uid(), x: clampedX - dir * i * CONFIG.SEG_SPACING, y: startY, dir, color: pal.body, powerup: null });
+          }
+          this.centipedes.push({ id: this._uid(), dir, vDir, speed: 150 + (this.round - 1) * 15, palette: pal, segments });
+          this._emit("duel_hatch", { targetPlayer, x: clampedX, y: startY });
+        }
+
+        _createEgg(x, y, preferVySign = 1) {
+          const speed = 250 + (this.round - 1) * 16;
+          const signX = this.rng() < 0.5 ? -1 : 1;
+          const angle = 0.45 + this.rng() * 0.5;
+          return {
+            id: this._uid(),
+            x: Math.max(16, Math.min(CONFIG.WIDTH - 16, x)),
+            y: Math.max(90, Math.min(CONFIG.HEIGHT - 90, y)),
+            vx: signX * Math.sin(angle) * speed,
+            vy: preferVySign * Math.cos(angle) * speed,
+            speed,
+            radius: CONFIG.EGG_RADIUS,
+            cracked: false,
+            crackedBy: null, // 1 (Cyan) or 2 (Magenta)
+            color: "#ffe600",
+            pulse: this.rng() * 6
+          };
+        }
+
+        setPaddleX(playerId, x) {
+          const p = this.players[playerId];
+          if (!p) return;
+          const half = p.width / 2;
+          p.x = Math.max(half + 4, Math.min(CONFIG.WIDTH - half - 4, x));
+        }
+
+        fire(playerId) {
+          if (this.status !== "playing") return false;
+          const p = this.players[playerId];
+          if (!p || p.cooldown > 0) return false;
+          const boosted = p.firepowerTimer > 0;
+          const dirY = playerId === 1 ? -1 : 1;
+          const startY = p.y + dirY * (p.height / 2 + 6);
+          if (boosted) {
+            this.bullets.push(
+              { id: this._uid(), owner: playerId, x: p.x, y: startY, vx: 0, vy: dirY * 680, radius: 4, boosted: true },
+              { id: this._uid(), owner: playerId, x: p.x - 15, y: startY, vx: -105, vy: dirY * 650, radius: 4, boosted: true },
+              { id: this._uid(), owner: playerId, x: p.x + 15, y: startY, vx: 105, vy: dirY * 650, radius: 4, boosted: true }
+            );
+            p.cooldown = 0.11;
+          } else {
+            this.bullets.push({ id: this._uid(), owner: playerId, x: p.x, y: startY, vx: 0, vy: dirY * 640, radius: 4, boosted: false });
+            p.cooldown = 0.18;
+          }
+          p.recoil = 1;
+          this._emit("fire", { x: p.x, y: startY, boosted });
+          return true;
+        }
+
+        _stepAI(dt) {
+          const p2 = this.players[2];
+          let targetX = CONFIG.WIDTH / 2;
+          // Prioritize incoming upward eggs first
+          let bestEgg = null;
+          let bestY = Infinity;
+          for (const e of this.eggs) {
+            if (e.vy < 0 && e.y < bestY) { bestY = e.y; bestEgg = e; }
+          }
+          if (bestEgg) {
+            targetX = bestEgg.x;
+          } else if (this.centipedes.length > 0 && this.centipedes[0].segments.length > 0) {
+            targetX = this.centipedes[0].segments[0].x;
+          }
+          const dx = targetX - p2.x;
+          const maxMove = 350 * dt;
+          if (Math.abs(dx) > 6) {
+            this.setPaddleX(2, p2.x + Math.sign(dx) * Math.min(Math.abs(dx), maxMove));
+          }
+          if (p2.cooldown <= 0 && (this.centipedes.length > 0 || this.eggs.some((e) => e.cracked))) {
+            this.fire(2);
+          }
+        }
+
+        step(dt, inputs = {}) {
+          if (this.status !== "playing") return;
+          const safeDt = Math.min(Math.max(dt, 0), 0.05);
+          this.time += safeDt;
+
+          for (const pid of [1, 2]) {
+            const p = this.players[pid];
+            if (p.cooldown > 0) p.cooldown = Math.max(0, p.cooldown - safeDt);
+            if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - safeDt * 7);
+            if (p.firepowerTimer > 0) p.firepowerTimer = Math.max(0, p.firepowerTimer - safeDt);
+            if (p.vaporizeTimer > 0) p.vaporizeTimer = Math.max(0, p.vaporizeTimer - safeDt);
+          }
+
+          // P1 input
+          if (inputs.p1Dir) this.setPaddleX(1, this.players[1].x + inputs.p1Dir * CONFIG.PADDLE_SPEED * safeDt);
+          if (typeof inputs.p1X === "number") this.setPaddleX(1, inputs.p1X);
+          if (inputs.p1Fire) this.fire(1);
+
+          // P2 input (AI, local 2P, or remote)
+          if (this.p2Control === "ai") {
+            this._stepAI(safeDt);
+          } else {
+            if (inputs.p2Dir) this.setPaddleX(2, this.players[2].x + inputs.p2Dir * CONFIG.PADDLE_SPEED * safeDt);
+            if (typeof inputs.p2X === "number") this.setPaddleX(2, inputs.p2X);
+            if (inputs.p2Fire) this.fire(2);
+          }
+
+          // Bullets
+          for (let i = this.bullets.length - 1; i >= 0; i--) {
+            const b = this.bullets[i];
+            b.x += b.vx * safeDt;
+            b.y += b.vy * safeDt;
+            if (b.y < 10 || b.y > CONFIG.HEIGHT - 10 || b.x < -10 || b.x > CONFIG.WIDTH + 10) {
+              this.bullets.splice(i, 1);
+            }
+          }
+
+          // Centipedes (each has vDir: +1 toward P1 bottom, -1 toward P2 top)
+          for (const c of this.centipedes) {
+            for (const seg of c.segments) {
+              let nx = seg.x + seg.dir * c.speed * safeDt;
+              if (nx >= CONFIG.WIDTH - CONFIG.WALL_MARGIN) {
+                seg.dir = -1;
+                seg.x = CONFIG.WIDTH - CONFIG.WALL_MARGIN;
+                seg.y += c.vDir * CONFIG.DROP_PER_BOUNCE;
+              } else if (nx <= CONFIG.WALL_MARGIN) {
+                seg.dir = 1;
+                seg.x = CONFIG.WALL_MARGIN;
+                seg.y += c.vDir * CONFIG.DROP_PER_BOUNCE;
+              } else {
+                seg.x = nx;
+              }
+            }
+            if (c.segments.length > 0) c.dir = c.segments[0].dir;
+          }
+
+          // Eggs (Pong between P1 bottom & P2 top!)
+          const p1 = this.players[1], p2 = this.players[2];
+          for (let i = this.eggs.length - 1; i >= 0; i--) {
+            const e = this.eggs[i];
+            e.x += e.vx * safeDt;
+            e.y += e.vy * safeDt;
+            e.pulse += safeDt * 7;
+
+            if (e.x - e.radius <= 0) { e.x = e.radius; e.vx = Math.abs(e.vx); }
+            else if (e.x + e.radius >= CONFIG.WIDTH) { e.x = CONFIG.WIDTH - e.radius; e.vx = -Math.abs(e.vx); }
+
+            // P1 bottom paddle bounce -> cracks in Cyan (1)
+            if (e.vy > 0 && e.y + e.radius >= p1.y - 7 && e.y - e.radius <= p1.y + 7 && Math.abs(e.x - p1.x) <= p1.width / 2 + e.radius) {
+              const rel = Math.max(-1, Math.min(1, (e.x - p1.x) / (p1.width / 2)));
+              const ang = rel * (Math.PI / 3);
+              const spd = Math.min(390, Math.hypot(e.vx, e.vy) * 1.04);
+              e.vx = Math.sin(ang) * spd;
+              e.vy = -Math.cos(ang) * spd;
+              e.y = p1.y - 7 - e.radius - 0.5;
+              e.cracked = true;
+              e.crackedBy = 1;
+              e.color = "#00f5ff";
+              this._emit("egg_cracked", { x: e.x, y: e.y, owner: 1 });
+              continue;
+            }
+
+            // P2 top paddle bounce -> cracks in Magenta (2)
+            if (e.vy < 0 && e.y - e.radius <= p2.y + 7 && e.y + e.radius >= p2.y - 7 && Math.abs(e.x - p2.x) <= p2.width / 2 + e.radius) {
+              const rel = Math.max(-1, Math.min(1, (e.x - p2.x) / (p2.width / 2)));
+              const ang = rel * (Math.PI / 3);
+              const spd = Math.min(390, Math.hypot(e.vx, e.vy) * 1.04);
+              e.vx = Math.sin(ang) * spd;
+              e.vy = Math.cos(ang) * spd;
+              e.y = p2.y + 7 + e.radius + 0.5;
+              e.cracked = true;
+              e.crackedBy = 2;
+              e.color = "#ff2ef5";
+              this._emit("egg_cracked", { x: e.x, y: e.y, owner: 2 });
+              continue;
+            }
+
+            // Weaponized hatching! Past bottom -> hatches centipede marching toward P1; past top -> toward P2!
+            if (e.y - e.radius > CONFIG.HEIGHT) {
+              this.eggs.splice(i, 1);
+              this._spawnHatchedCentipede(1, e.x);
+            } else if (e.y + e.radius < 0) {
+              this.eggs.splice(i, 1);
+              this._spawnHatchedCentipede(2, e.x);
+            }
+          }
+
+          // Bullet collisions
+          for (let bi = this.bullets.length - 1; bi >= 0; bi--) {
+            const b = this.bullets[bi];
+            const shooter = this.players[b.owner];
+            let consumed = false;
+
+            for (let ei = this.eggs.length - 1; ei >= 0; ei--) {
+              const e = this.eggs[ei];
+              if (Math.hypot(b.x - e.x, b.y - e.y) <= b.radius + e.radius) {
+                if (e.cracked) {
+                  const ownBonus = e.crackedBy === b.owner ? 150 : 100;
+                  shooter.score += ownBonus;
+                  this.eggs.splice(ei, 1);
+                  this._emit("egg_destroyed", { x: e.x, y: e.y, owner: b.owner, bonus: ownBonus });
+                } else {
+                  this._emit("egg_deflect", { x: e.x, y: e.y });
+                }
+                this.bullets.splice(bi, 1);
+                consumed = true;
+                break;
+              }
+            }
+            if (consumed) continue;
+
+            for (let ci = 0; ci < this.centipedes.length && !consumed; ci++) {
+              const c = this.centipedes[ci];
+              for (let si = 0; si < c.segments.length; si++) {
+                const seg = c.segments[si];
+                if (Math.hypot(b.x - seg.x, b.y - seg.y) <= b.radius + CONFIG.SEG_RADIUS) {
+                  this.bullets.splice(bi, 1);
+                  const isVap = shooter.vaporizeTimer > 0;
+                  const front = c.segments.slice(0, si);
+                  const tail = c.segments.slice(si + 1);
+                  this.centipedes.splice(ci, 1);
+
+                  // Send egg toward the opponent!
+                  const towardOpp = b.owner === 1 ? -1 : 1;
+                  if (!isVap) this.eggs.push(this._createEgg(seg.x, seg.y, towardOpp));
+                  if (front.length === 1) {
+                    if (!isVap) this.eggs.push(this._createEgg(front[0].x, front[0].y, towardOpp));
+                  } else if (front.length >= 2) {
+                    this.centipedes.push({ id: this._uid(), dir: front[0].dir, vDir: c.vDir, speed: c.speed, palette: c.palette, segments: front });
+                  }
+                  if (tail.length === 1) {
+                    if (!isVap) this.eggs.push(this._createEgg(tail[0].x, tail[0].y, towardOpp));
+                  } else if (tail.length >= 2) {
+                    const rev = tail.slice().reverse().map((s) => ({ ...s, dir: -s.dir }));
+                    this.centipedes.push({ id: this._uid(), dir: rev[0].dir, vDir: c.vDir, speed: c.speed, palette: c.palette, segments: rev });
+                  }
+
+                  if (seg.powerup === "firepower") {
+                    shooter.firepowerTimer = CONFIG.POWERUP_DURATION;
+                    this._emit("powerup_firepower", { x: seg.x, y: seg.y, owner: b.owner });
+                  } else if (seg.powerup === "vaporize") {
+                    shooter.vaporizeTimer = CONFIG.POWERUP_DURATION;
+                    this._emit("powerup_vaporize", { x: seg.x, y: seg.y, owner: b.owner });
+                  }
+                  shooter.score += isVap ? 125 : 100;
+                  this._emit(isVap ? "segment_vaporized" : "centipede_split", { x: seg.x, y: seg.y });
+                  consumed = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          // Centipede breaches on P1 bottom or P2 top
+          for (let ci = this.centipedes.length - 1; ci >= 0; ci--) {
+            const c = this.centipedes[ci];
+            for (let si = c.segments.length - 1; si >= 0; si--) {
+              const seg = c.segments[si];
+              if (seg.y + CONFIG.SEG_RADIUS >= p1.y - 7) {
+                c.segments.splice(si, 1);
+                p1.lives = Math.max(0, p1.lives - 1);
+                this._emit("life_lost", { x: seg.x, y: seg.y, player: 1, livesRemaining: p1.lives });
+              } else if (seg.y - CONFIG.SEG_RADIUS <= p2.y + 7) {
+                c.segments.splice(si, 1);
+                p2.lives = Math.max(0, p2.lives - 1);
+                this._emit("life_lost", { x: seg.x, y: seg.y, player: 2, livesRemaining: p2.lives });
+              }
+            }
+            if (c.segments.length === 0) this.centipedes.splice(ci, 1);
+          }
+
+          // Respawn center centipede if court clears completely
+          if (this.centipedes.length === 0 && this.eggs.length === 0 && p1.lives > 0 && p2.lives > 0) {
+            this._spawnCenterCentipede(8, this.rng() < 0.5 ? 1 : -1);
+          }
+
+          // Check round end
+          if (p1.lives <= 0 || p2.lives <= 0) {
+            const winner = p1.lives > 0 ? 1 : 2;
+            this.roundWinner = winner;
+            this.roundWins[winner] += 1;
+            if (this.roundWins[winner] >= 2) {
+              this.matchWinner = winner;
+              this.status = "match_over";
+              this._emit("duel_match_over", { winner, roundWins: { ...this.roundWins } });
+            } else {
+              this.status = "round_over";
+              this._emit("duel_round_over", { winner, round: this.round, roundWins: { ...this.roundWins } });
+            }
+          }
+        }
+      }
+
+      /* =========================================================================
+       * 1C. MODE 1B: SIDE-BY-SIDE ELIMINATION ATTACK (Synchronized Waves + Best 2 of 3 Finals)
+       * ========================================================================= */
+      class EliminationMatchController {
+        constructor(options = {}) {
+          this.rng = typeof options.rng === "function" ? options.rng : Math.random;
+          this.roundTimeoutSeconds = options.roundTimeoutSeconds || 60;
+          this.postFirstFinishTimeout = options.postFirstFinishTimeout || 20;
+          this.events = [];
+          this.reset();
+        }
+
+        _emit(type, payload = {}) { this.events.push({ type, ...payload }); }
+        drainEvents() { const out = this.events; this.events = []; return out; }
+
+        reset() {
+          this.status = "title"; // 'title' | 'playing' | 'intermission' | 'match_over'
+          this.phase = "elimination"; // 'elimination' | 'finals'
+          this.wave = 1;
+          this.players = [];
+          this.finishOrder = [];
+          this.roundClock = 0;
+          this.countdownAfterFirst = null;
+          this.intermissionTimer = 0;
+          this.lastEliminated = null;
+          this.champion = null;
+          this.finalsRoundWinner = null;
+        }
+
+        startMatch(playerSpecs = null) {
+          const specs = playerSpecs || [
+            { id: "p1", name: "YOU", isHuman: true, aiSkill: 0 },
+            { id: "bot1", name: "VEX-84", isHuman: false, aiSkill: 0.72 },
+            { id: "bot2", name: "TRONIC", isHuman: false, aiSkill: 0.62 },
+            { id: "bot3", name: "NOVA-X", isHuman: false, aiSkill: 0.52 }
+          ];
+          this.wave = 1;
+          this.phase = specs.length <= 2 ? "finals" : "elimination";
+          this.champion = null;
+          this.lastEliminated = null;
+          this.players = specs.map((sp) => ({
+            id: sp.id,
+            name: sp.name,
+            isHuman: Boolean(sp.isHuman),
+            aiSkill: sp.aiSkill || 0.6,
+            eliminated: false,
+            finalsWins: 0,
+            finishedWave: false,
+            finishTime: null,
+            incomingReceived: 0,
+            engine: new CentiPongEngine({ rng: this.rng })
+          }));
+          this._startSynchronizedWave(this.wave);
+          this._emit("elim_match_start", { wave: this.wave, players: this.players.length });
+        }
+
+        getAlivePlayers() {
+          return this.players.filter((p) => !p.eliminated);
+        }
+
+        getHumanPlayer() {
+          return this.players.find((p) => p.isHuman) || this.players[0];
+        }
+
+        _startSynchronizedWave(waveNum) {
+          this.wave = waveNum;
+          this.finishOrder = [];
+          this.roundClock = 0;
+          this.countdownAfterFirst = null;
+          this.finalsRoundWinner = null;
+          this.status = "playing";
+          for (const p of this.getAlivePlayers()) {
+            p.finishedWave = false;
+            p.finishTime = null;
+            p.engine.lives = CONFIG.INITIAL_LIVES;
+            p.engine.startSpecificWave(waveNum);
+          }
+          this._emit("elim_wave_start", { wave: waveNum, phase: this.phase });
+        }
+
+        _stepBotPlayer(p, dt) {
+          const eng = p.engine;
+          if (eng.status !== "playing") return;
+          let targetX = eng.paddle.x;
+          // Catch lowest downward egg or aim at lowest centipede segment
+          let urgentEgg = null;
+          for (const e of eng.eggs) {
+            if (e.vy > 0 && e.y > 320 && (!urgentEgg || e.y > urgentEgg.y)) urgentEgg = e;
+          }
+          if (urgentEgg) {
+            targetX = urgentEgg.x;
+          } else {
+            const cracked = eng.eggs.find((e) => e.cracked);
+            if (cracked) {
+              targetX = cracked.x;
+            } else if (eng.centipedes.length > 0 && eng.centipedes[0].segments.length > 0) {
+              const segs = eng.centipedes[0].segments;
+              targetX = segs[Math.floor(segs.length / 2)].x;
+            }
+          }
+          const dx = targetX - eng.paddle.x;
+          const speedScale = 0.65 + p.aiSkill * 0.45;
+          const dir = Math.abs(dx) > 10 ? Math.sign(dx) * speedScale : 0;
+          const shouldFire = Math.abs(dx) < 42 && this.rng() < (0.35 + p.aiSkill * 0.55);
+          eng.step(dt, { paddleDir: dir, fire: shouldFire });
+        }
+
+        step(dt, humanInput = {}) {
+          if (this.status === "title" || this.status === "match_over") return;
+          const safeDt = Math.min(Math.max(dt, 0), 0.05);
+
+          if (this.status === "intermission") {
+            this.intermissionTimer -= safeDt;
+            if (this.intermissionTimer <= 0) {
+              this._startSynchronizedWave(this.wave + 1);
+            }
+            return;
+          }
+
+          this.roundClock += safeDt;
+          if (this.countdownAfterFirst !== null) {
+            this.countdownAfterFirst = Math.max(0, this.countdownAfterFirst - safeDt);
+          }
+
+          const alive = this.getAlivePlayers();
+          for (const p of alive) {
+            if (p.finishedWave || p.engine.status === "game_over") continue;
+
+            if (p.isHuman) {
+              p.engine.step(safeDt, humanInput);
+            } else {
+              this._stepBotPlayer(p, safeDt);
+            }
+
+            // Detect wave completion!
+            if (p.engine.status === "wave_clear" && !p.finishedWave) {
+              p.finishedWave = true;
+              p.finishTime = this.roundClock;
+              this.finishOrder.push(p.id);
+
+              // First player to finish sends incoming eggs to all other still-playing players!
+              if (this.finishOrder.length === 1) {
+                this.countdownAfterFirst = this.postFirstFinishTimeout;
+                const incomingCount = this.phase === "finals" ? 2 : 3;
+                for (const other of alive) {
+                  if (other.id !== p.id && !other.finishedWave && other.engine.status === "playing") {
+                    const added = other.engine.injectIncoming(incomingCount);
+                    other.incomingReceived += added;
+                  }
+                }
+                this._emit("elim_first_finish", { winnerId: p.id, winnerName: p.name, incomingSent: incomingCount });
+              }
+            }
+          }
+
+          this._evaluateWaveResolution();
+        }
+
+        _evaluateWaveResolution() {
+          const alive = this.getAlivePlayers();
+          const deadThisRound = alive.filter((p) => p.engine.status === "game_over");
+          const finished = alive.filter((p) => p.finishedWave);
+          const stillPlaying = alive.filter((p) => !p.finishedWave && p.engine.status === "playing");
+          const timedOut = this.roundClock >= this.roundTimeoutSeconds || (this.countdownAfterFirst !== null && this.countdownAfterFirst <= 0);
+
+          if (this.phase === "finals") {
+            // Best 2 of 3 between the final 2 players!
+            let roundWinPlayer = null;
+            if (finished.length >= 1) {
+              roundWinPlayer = this.players.find((p) => p.id === this.finishOrder[0]);
+            } else if (deadThisRound.length === 1 && alive.length === 2) {
+              roundWinPlayer = alive.find((p) => p.id !== deadThisRound[0].id);
+            } else if (timedOut) {
+              // Higher score or more remaining lives wins timed-out finals round
+              roundWinPlayer = alive.slice().sort((a, b) => (b.engine.score - a.engine.score) || (b.engine.lives - a.engine.lives))[0];
+            }
+
+            if (roundWinPlayer) {
+              roundWinPlayer.finalsWins += 1;
+              this.finalsRoundWinner = roundWinPlayer.name;
+              this._emit("elim_finals_round", { winnerId: roundWinPlayer.id, winnerName: roundWinPlayer.name, wins: roundWinPlayer.finalsWins });
+              if (roundWinPlayer.finalsWins >= 2) {
+                this.champion = roundWinPlayer;
+                this.status = "match_over";
+                this._emit("elim_champion", { championId: roundWinPlayer.id, championName: roundWinPlayer.name });
+              } else {
+                this.status = "intermission";
+                this.intermissionTimer = 2.4;
+              }
+            }
+            return;
+          }
+
+          // Elimination phase (> 2 players): resolve when N-1 finished, someone died, or timeout!
+          const shouldResolve =
+            stillPlaying.length === 0 ||
+            (alive.length > 2 && finished.length >= alive.length - 1) ||
+            deadThisRound.length > 0 ||
+            timedOut;
+
+          if (!shouldResolve) return;
+
+          // Pick who is eliminated: dead first, else unfinished (slowest/lowest score), else last finisher
+          let victim = null;
+          if (deadThisRound.length > 0) {
+            victim = deadThisRound[0];
+          } else if (stillPlaying.length > 0) {
+            victim = stillPlaying.slice().sort((a, b) => (a.engine.score - b.engine.score))[0];
+          } else if (this.finishOrder.length > 0) {
+            const lastId = this.finishOrder[this.finishOrder.length - 1];
+            victim = alive.find((p) => p.id === lastId);
+          }
+
+          if (victim) {
+            victim.eliminated = true;
+            this.lastEliminated = victim.name;
+            this._emit("elim_player_out", { playerId: victim.id, playerName: victim.name, wave: this.wave });
+          }
+
+          const remaining = this.getAlivePlayers();
+          if (remaining.length <= 1) {
+            this.champion = remaining[0] || null;
+            this.status = "match_over";
+            this._emit("elim_champion", { championId: this.champion?.id, championName: this.champion?.name });
+          } else {
+            if (remaining.length === 2) {
+              this.phase = "finals";
+              for (const p of remaining) p.finalsWins = 0;
+              this._emit("elim_enter_finals", { finalists: remaining.map((p) => p.name) });
+            }
+            this.status = "intermission";
+            this.intermissionTimer = 2.6;
+          }
+        }
+      }
+
+      window.CourtDuelEngine = CourtDuelEngine;
+      window.EliminationMatchController = EliminationMatchController;
+
+      /* =========================================================================
        * 2. SYNTHESIZED 1980s ARCADE AUDIO (Web Audio API — Zero External Files)
        * ========================================================================= */
       class ArcadeAudio {
@@ -1301,6 +2364,33 @@
             case "game_over":
               [392, 349.23, 311.13, 261.63].forEach((f, idx) => {
                 this._tone({ freq: f, endFreq: f * 0.92, duration: 0.18, type: "sawtooth", gain: 0.08, delay: idx * 0.14 });
+              });
+              break;
+            case "powerup_firepower":
+              [523, 659, 784, 1046, 1318].forEach((f, idx) => {
+                this._tone({ freq: f, duration: 0.07, type: "square", gain: 0.07, delay: idx * 0.04 });
+              });
+              break;
+            case "powerup_vaporize":
+              [880, 1175, 1568].forEach((f, idx) => {
+                this._tone({ freq: f, duration: 0.09, type: "triangle", gain: 0.08, delay: idx * 0.05 });
+              });
+              break;
+            case "segment_vaporized":
+              this._tone({ freq: 1100, endFreq: 220, duration: 0.11, type: "triangle", gain: 0.08 });
+              break;
+            case "incoming_attack":
+            case "duel_hatch":
+              this._tone({ freq: 330, endFreq: 660, duration: 0.12, type: "sawtooth", gain: 0.075 });
+              this._tone({ freq: 260, endFreq: 520, duration: 0.12, type: "square", gain: 0.06, delay: 0.09 });
+              break;
+            case "elim_player_out":
+              this._tone({ freq: 290, endFreq: 95, duration: 0.25, type: "sawtooth", gain: 0.08 });
+              break;
+            case "elim_champion":
+            case "duel_match_over":
+              [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+                this._tone({ freq: f, duration: 0.15, type: "square", gain: 0.08, delay: idx * 0.09 });
               });
               break;
             default:
@@ -1395,13 +2485,124 @@
       } catch (_) {}
 
       const engine = new CentiPongEngine({ highScore: savedHi });
+      const duelEngine = new CourtDuelEngine();
+      const elimController = new EliminationMatchController();
       window.centiPongGame = engine;
+      window.centiPongDuel = duelEngine;
+      window.centiPongElim = elimController;
       const audio = new ArcadeAudio();
+
+      let activeMode = "solo"; // 'solo' | 'duel' | 'elim'
+      const cabinetEl = document.querySelector(".cabinet");
+      const elimSidebar = document.getElementById("elimSidebar");
+      const powerupStrip = document.getElementById("powerupStrip");
+      const modeSoloBtn = document.getElementById("modeSolo");
+      const modeDuelBtn = document.getElementById("modeDuel");
+      const modeElimBtn = document.getElementById("modeElim");
+      const btnOpenDocs = document.getElementById("btnOpenDocs");
+      const btnCloseDocs = document.getElementById("btnCloseDocs");
+      const modalDocs = document.getElementById("modalDocs");
+      const duelControlsRow = document.getElementById("duelControlsRow");
+      const btnDuelAI = document.getElementById("btnDuelAI");
+      const btnDuelLocal = document.getElementById("btnDuelLocal");
+
+      const hudLabel1 = document.getElementById("hudLabel1");
+      const hudLabel2 = document.getElementById("hudLabel2");
+      const hudLabel3 = document.getElementById("hudLabel3");
+      const hudLabel4 = document.getElementById("hudLabel4");
+      const titleHeading = document.getElementById("titleHeading");
+      const titleSub = document.getElementById("titleSub");
+      const gameOverHeading = document.getElementById("gameOverHeading");
+      const waveClearBlink = document.getElementById("waveClearBlink");
+      const elimPhaseLabel = document.getElementById("elimPhaseLabel");
+      const elimStatusLine = document.getElementById("elimStatusLine");
+      const elimTimerLine = document.getElementById("elimTimerLine");
 
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const crtOverlay = document.getElementById("crtOverlay");
       const versionSelect = document.getElementById("versionSelect");
+
+      function isActiveModePlaying() {
+        if (activeMode === "solo") return engine.status === "playing";
+        if (activeMode === "duel") return duelEngine.status === "playing";
+        if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          return elimController.status === "playing" && hp && !hp.eliminated && !hp.finishedWave;
+        }
+        return false;
+      }
+
+      function setActiveMode(mode) {
+        if (!["solo", "duel", "elim"].includes(mode)) return;
+        releaseMouseLock();
+        activeMode = mode;
+        if (modeSoloBtn) modeSoloBtn.classList.toggle("active", mode === "solo");
+        if (modeDuelBtn) modeDuelBtn.classList.toggle("active", mode === "duel");
+        if (modeElimBtn) modeElimBtn.classList.toggle("active", mode === "elim");
+        if (cabinetEl) cabinetEl.classList.toggle("wide-elim", mode === "elim");
+        if (elimSidebar) elimSidebar.classList.toggle("visible", mode === "elim");
+        if (duelControlsRow) duelControlsRow.classList.toggle("hidden", mode !== "duel");
+
+        if (mode === "solo") {
+          engine.resetToTitle();
+          if (titleHeading) titleHeading.textContent = "CENTIPONG";
+          if (titleSub) titleSub.textContent = "Split the neon centipede into Pong-bouncing eggs, crack them on your paddle, and blast them before they hatch!";
+          if (btnStart) btnStart.textContent = "INSERT COIN / START";
+        } else if (mode === "duel") {
+          duelEngine.resetMatch();
+          if (titleHeading) titleHeading.textContent = "COURT DUEL 1v1";
+          if (titleSub) titleSub.textContent = "Head-to-head shared Pong arena! Angle eggs past your rival to hatch centipedes marching toward them. Best 2 of 3 rounds!";
+          if (btnStart) btnStart.textContent = "START 1v1 DUEL";
+        } else if (mode === "elim") {
+          elimController.reset();
+          if (titleHeading) titleHeading.textContent = "ELIMINATION 4P";
+          if (titleSub) titleSub.textContent = "4 players start the same wave together! First to clear sends incoming eggs & waits. Last to finish is eliminated. Final 2 play Best 2 of 3!";
+          if (btnStart) btnStart.textContent = "START 4P ELIMINATION";
+        }
+        lastHudState = "";
+        syncHudAndOverlays();
+      }
+
+      window.setCentiPongMode = setActiveMode;
+      window.getCentiPongMode = () => activeMode;
+
+      if (modeSoloBtn) modeSoloBtn.addEventListener("click", () => setActiveMode("solo"));
+      if (modeDuelBtn) modeDuelBtn.addEventListener("click", () => setActiveMode("duel"));
+      if (modeElimBtn) modeElimBtn.addEventListener("click", () => setActiveMode("elim"));
+
+      if (btnDuelAI && btnDuelLocal) {
+        btnDuelAI.addEventListener("click", () => {
+          duelEngine.p2Control = "ai";
+          btnDuelAI.setAttribute("aria-pressed", "true");
+          btnDuelLocal.setAttribute("aria-pressed", "false");
+        });
+        btnDuelLocal.addEventListener("click", () => {
+          duelEngine.p2Control = "local";
+          btnDuelAI.setAttribute("aria-pressed", "false");
+          btnDuelLocal.setAttribute("aria-pressed", "true");
+        });
+      }
+
+      // In-Game Enhancements Documentation Modal
+      function openDocsModal() {
+        if (!modalDocs) return;
+        releaseMouseLock();
+        if (activeMode === "solo" && engine.status === "playing") engine.togglePause();
+        modalDocs.classList.remove("hidden");
+        syncHudAndOverlays();
+      }
+      function closeDocsModal() {
+        if (!modalDocs) return;
+        modalDocs.classList.add("hidden");
+      }
+      if (btnOpenDocs) btnOpenDocs.addEventListener("click", openDocsModal);
+      if (btnCloseDocs) btnCloseDocs.addEventListener("click", closeDocsModal);
+      if (modalDocs) {
+        modalDocs.addEventListener("click", (e) => {
+          if (e.target === modalDocs) closeDocsModal();
+        });
+      }
 
       function applyVersion(ver) {
         const next = VALID_VERSIONS.includes(ver) ? ver : "vector";
@@ -1453,7 +2654,7 @@
       const btnCrt = document.getElementById("btnCrt");
       const btnPause = document.getElementById("btnPause");
 
-      const keys = { left: false, right: false, fire: false };
+      const keys = { left: false, right: false, fire: false, p2Left: false, p2Right: false, p2Fire: false };
       let pointerActiveX = null;
       let pointerFireQueued = false;
 
@@ -1467,33 +2668,169 @@
         } catch (_) {}
       }
 
-      let lastHudState = "";
-      function syncHudAndOverlays() {
-        const key = `${engine.score}|${engine.highScore}|${engine.wave}|${engine.lives}|${engine.status}`;
-        if (key === lastHudState) return;
-        lastHudState = key;
-
-        hudScore.textContent = pad6(engine.score);
-        hudHiScore.textContent = pad6(engine.highScore);
-        hudWave.textContent = String(engine.wave).padStart(2, "0");
-
-        hudLives.setAttribute("aria-label", `${engine.lives} lives remaining`);
-        hudLives.innerHTML = "";
-        for (let i = 0; i < CONFIG.INITIAL_LIVES; i++) {
-          const pip = document.createElement("span");
-          pip.className = i < engine.lives ? "life-pip" : "life-pip lost";
-          hudLives.appendChild(pip);
+      function syncPowerupStrip() {
+        if (!powerupStrip) return;
+        let fp = 0, vp = 0;
+        if (activeMode === "solo") {
+          fp = engine.firepowerTimer;
+          vp = engine.vaporizeTimer;
+        } else if (activeMode === "duel") {
+          fp = duelEngine.players[1].firepowerTimer;
+          vp = duelEngine.players[1].vaporizeTimer;
+        } else if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          if (hp) { fp = hp.engine.firepowerTimer; vp = hp.engine.vaporizeTimer; }
         }
-
-        overlayTitle.classList.toggle("hidden", engine.status !== "title");
-        overlayWaveClear.classList.toggle("hidden", engine.status !== "wave_clear");
-        overlayGameOver.classList.toggle("hidden", engine.status !== "game_over");
-        overlayPause.classList.toggle("hidden", engine.status !== "paused");
-        btnPause.setAttribute("aria-pressed", String(engine.status === "paused"));
+        let html = "";
+        if (fp > 0) html += `<span class="powerup-pill rainbow">🌈 FIREPOWER ${fp.toFixed(1)}s</span>`;
+        if (vp > 0) html += `<span class="powerup-pill vaporize">✦ 1-SHOT DESTROY ${vp.toFixed(1)}s</span>`;
+        if (powerupStrip.innerHTML !== html) powerupStrip.innerHTML = html;
       }
 
-      function handleEngineEvents() {
-        const events = engine.drainEvents();
+      let lastHudState = "";
+      function syncHudAndOverlays() {
+        syncPowerupStrip();
+
+        if (activeMode === "solo") {
+          const key = `solo|${engine.score}|${engine.highScore}|${engine.wave}|${engine.lives}|${engine.status}`;
+          if (key === lastHudState) return;
+          lastHudState = key;
+
+          if (hudLabel1) hudLabel1.textContent = "1UP SCORE";
+          if (hudLabel2) hudLabel2.textContent = "HI-SCORE";
+          if (hudLabel3) hudLabel3.textContent = "WAVE";
+          if (hudLabel4) hudLabel4.textContent = "LIVES";
+          hudScore.textContent = pad6(engine.score);
+          hudHiScore.textContent = pad6(engine.highScore);
+          hudWave.textContent = String(engine.wave).padStart(2, "0");
+
+          hudLives.setAttribute("aria-label", `${engine.lives} lives remaining`);
+          hudLives.innerHTML = "";
+          for (let i = 0; i < CONFIG.INITIAL_LIVES; i++) {
+            const pip = document.createElement("span");
+            pip.className = i < engine.lives ? "life-pip" : "life-pip lost";
+            hudLives.appendChild(pip);
+          }
+
+          if (btnNextWave) btnNextWave.textContent = "NEXT WAVE";
+          if (waveClearBlink) waveClearBlink.textContent = "PRESS SPACE FOR NEXT WAVE";
+          if (gameOverHeading) gameOverHeading.textContent = "GAME OVER";
+          overlayTitle.classList.toggle("hidden", engine.status !== "title");
+          overlayWaveClear.classList.toggle("hidden", engine.status !== "wave_clear");
+          overlayGameOver.classList.toggle("hidden", engine.status !== "game_over");
+          overlayPause.classList.toggle("hidden", engine.status !== "paused");
+          btnPause.setAttribute("aria-pressed", String(engine.status === "paused"));
+          return;
+        }
+
+        if (activeMode === "duel") {
+          const p1 = duelEngine.players[1], p2 = duelEngine.players[2];
+          const key = `duel|${p1.score}|${p2.score}|${duelEngine.round}|${duelEngine.roundWins[1]}-${duelEngine.roundWins[2]}|${p1.lives}|${p2.lives}|${duelEngine.status}`;
+          if (key === lastHudState) return;
+          lastHudState = key;
+
+          if (hudLabel1) hudLabel1.textContent = "P1 (YOU)";
+          if (hudLabel2) hudLabel2.textContent = duelEngine.p2Control === "ai" ? "P2 (AI)" : "P2 (TOP)";
+          if (hudLabel3) hudLabel3.textContent = "ROUNDS (BO3)";
+          if (hudLabel4) hudLabel4.textContent = "P1 LIVES";
+          hudScore.textContent = pad6(p1.score);
+          hudHiScore.textContent = pad6(p2.score);
+          hudWave.textContent = `${duelEngine.roundWins[1]} - ${duelEngine.roundWins[2]}`;
+
+          hudLives.setAttribute("aria-label", `P1 ${p1.lives} lives`);
+          hudLives.innerHTML = "";
+          for (let i = 0; i < 3; i++) {
+            const pip = document.createElement("span");
+            pip.className = i < p1.lives ? "life-pip" : "life-pip lost";
+            hudLives.appendChild(pip);
+          }
+
+          if (duelEngine.status === "round_over") {
+            waveClearHeading.textContent = duelEngine.roundWinner === 1 ? "ROUND WON!" : "P2 TAKES ROUND!";
+            waveClearSummary.textContent = `Series Score: P1 ${duelEngine.roundWins[1]} – ${duelEngine.roundWins[2]} P2 (Best 2 of 3)`;
+            if (btnNextWave) btnNextWave.textContent = "NEXT ROUND";
+            if (waveClearBlink) waveClearBlink.textContent = "PRESS SPACE FOR NEXT ROUND";
+          }
+          if (duelEngine.status === "match_over") {
+            if (gameOverHeading) gameOverHeading.textContent = duelEngine.matchWinner === 1 ? "YOU WIN THE DUEL!" : "P2 WINS THE DUEL!";
+            gameOverSummary.textContent = `Final Series: P1 ${duelEngine.roundWins[1]} – ${duelEngine.roundWins[2]} P2 • P1 Score: ${p1.score}`;
+          }
+
+          overlayTitle.classList.toggle("hidden", duelEngine.status !== "title");
+          overlayWaveClear.classList.toggle("hidden", duelEngine.status !== "round_over");
+          overlayGameOver.classList.toggle("hidden", duelEngine.status !== "match_over");
+          overlayPause.classList.toggle("hidden", duelEngine.status !== "paused");
+          return;
+        }
+
+        if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          const aliveCount = elimController.getAlivePlayers().length;
+          const eng = hp ? hp.engine : engine;
+          const key = `elim|${eng.score}|${elimController.wave}|${elimController.phase}|${aliveCount}|${eng.lives}|${elimController.status}|${hp?.finishedWave}|${hp?.finalsWins}|${Math.floor(elimController.roundClock)}`;
+          if (key === lastHudState) return;
+          lastHudState = key;
+
+          if (hudLabel1) hudLabel1.textContent = "YOUR SCORE";
+          if (hudLabel2) hudLabel2.textContent = elimController.phase === "finals" ? "FINALS (BO3)" : "ALIVE";
+          if (hudLabel3) hudLabel3.textContent = "SYNC WAVE";
+          if (hudLabel4) hudLabel4.textContent = "LIVES";
+          hudScore.textContent = pad6(eng.score);
+          if (elimController.phase === "finals") {
+            const finalists = elimController.getAlivePlayers();
+            const fA = finalists[0], fB = finalists[1];
+            hudHiScore.textContent = fA && fB ? `${fA.finalsWins} - ${fB.finalsWins}` : "FINALS";
+          } else {
+            hudHiScore.textContent = `${aliveCount} / ${elimController.players.length || 4}`;
+          }
+          hudWave.textContent = String(elimController.wave).padStart(2, "0");
+
+          hudLives.innerHTML = "";
+          for (let i = 0; i < CONFIG.INITIAL_LIVES; i++) {
+            const pip = document.createElement("span");
+            pip.className = i < eng.lives ? "life-pip" : "life-pip lost";
+            hudLives.appendChild(pip);
+          }
+
+          if (elimPhaseLabel) {
+            elimPhaseLabel.textContent = elimController.phase === "finals"
+              ? `★ FINALS (BEST 2 OF 3) • WAVE ${String(elimController.wave).padStart(2, "0")}`
+              : `ELIMINATION • WAVE ${String(elimController.wave).padStart(2, "0")}`;
+          }
+          if (elimStatusLine) {
+            if (elimController.status === "intermission") {
+              elimStatusLine.textContent = elimController.finalsRoundWinner
+                ? `${elimController.finalsRoundWinner} won round! Next wave soon...`
+                : `${elimController.lastEliminated || "Player"} ELIMINATED! Syncing next wave...`;
+            } else if (hp && hp.finishedWave) {
+              elimStatusLine.textContent = "Wave cleared! Waiting for other players...";
+            } else {
+              elimStatusLine.textContent = `${aliveCount} alive • First to clear sends incoming!`;
+            }
+          }
+          if (elimTimerLine) {
+            const rem = elimController.countdownAfterFirst !== null
+              ? Math.ceil(elimController.countdownAfterFirst)
+              : Math.max(0, Math.ceil(elimController.roundTimeoutSeconds - elimController.roundClock));
+            elimTimerLine.textContent = elimController.countdownAfterFirst !== null
+              ? `HURRY! ${rem}s LEFT`
+              : `WAVE TIMER: ${rem}s`;
+          }
+
+          if (elimController.status === "match_over") {
+            const won = elimController.champion && elimController.champion.isHuman;
+            if (gameOverHeading) gameOverHeading.textContent = won ? "TOURNAMENT CHAMPION!" : "ELIMINATED!";
+            gameOverSummary.textContent = `Champion: ${elimController.champion?.name || "N/A"} • Reached Wave ${elimController.wave} • Your Score: ${eng.score}`;
+          }
+
+          overlayTitle.classList.toggle("hidden", elimController.status !== "title");
+          overlayWaveClear.classList.add("hidden");
+          overlayGameOver.classList.toggle("hidden", elimController.status !== "match_over");
+          overlayPause.classList.add("hidden");
+        }
+      }
+
+      function processGameEvents(events) {
         for (const ev of events) {
           audio.play(ev.type);
           switch (ev.type) {
@@ -1501,9 +2838,31 @@
               spawnBurst(ev.x, ev.y, "#39ff14", 12, 160);
               spawnPopup(ev.x, ev.y - 10, "+100", "#39ff14");
               break;
+            case "segment_vaporized":
+              spawnBurst(ev.x, ev.y, "#ffffff", 18, 220);
+              spawnPopup(ev.x, ev.y - 12, "VAPORIZED! +125", "#ffffff");
+              break;
+            case "powerup_firepower":
+              spawnBurst(ev.x, ev.y, "#ffe066", 24, 240);
+              spawnPopup(ev.x, ev.y - 24, "🌈 7s FIREPOWER!", "#ffe066");
+              screenShake = Math.max(screenShake, 5);
+              break;
+            case "powerup_vaporize":
+              spawnBurst(ev.x, ev.y, "#ffffff", 26, 250);
+              spawnPopup(ev.x, ev.y - 24, "✦ 7s 1-SHOT DESTROY!", "#ffffff");
+              screenShake = Math.max(screenShake, 6);
+              break;
+            case "incoming_attack":
+              spawnPopup(CONFIG.WIDTH / 2, 74, `⚠ INCOMING x${ev.count}!`, "#ff2ef5");
+              screenShake = Math.max(screenShake, 6);
+              break;
+            case "duel_hatch":
+              spawnBurst(ev.x, ev.y, "#ff2ef5", 18, 190);
+              spawnPopup(ev.x, ev.y, ev.targetPlayer === 2 ? "HATCHED -> P2!" : "HATCHED -> P1!", "#ff2ef5");
+              break;
             case "egg_cracked":
-              spawnBurst(ev.x, ev.y, "#ffbe0b", 14, 185);
-              spawnPopup(ev.x, ev.y - 14, "CRACK!", "#ffbe0b");
+              spawnBurst(ev.x, ev.y, ev.owner === 2 ? "#ff2ef5" : "#ffbe0b", 14, 185);
+              spawnPopup(ev.x, ev.y - 14, "CRACK!", ev.owner === 2 ? "#ff2ef5" : "#ffbe0b");
               break;
             case "egg_deflect":
               spawnBurst(ev.x, ev.y, "#00f5ff", 6, 110);
@@ -1511,7 +2870,7 @@
               break;
             case "egg_destroyed":
               spawnBurst(ev.x, ev.y, "#ff4d00", 20, 220);
-              spawnPopup(ev.x, ev.y - 12, "+150", "#ff8c00");
+              spawnPopup(ev.x, ev.y - 12, `+${ev.bonus || 150}`, "#ff8c00");
               screenShake = Math.max(screenShake, 4);
               break;
             case "egg_hatched":
@@ -1527,17 +2886,32 @@
               announcer.textContent = `Life lost! ${ev.livesRemaining} lives remaining.`;
               break;
             case "wave_clear":
-              saveHighScore(engine.highScore);
-              releaseMouseLock();
-              waveClearHeading.textContent = `WAVE ${String(ev.wave).padStart(2, "0")} CLEARED!`;
-              waveClearSummary.textContent = `All segments & eggs destroyed! Wave Bonus: +${ev.bonus} pts. Next wave speeds up!`;
-              announcer.textContent = `Wave ${ev.wave} cleared!`;
+              if (activeMode === "solo") {
+                saveHighScore(engine.highScore);
+                releaseMouseLock();
+                waveClearHeading.textContent = `WAVE ${String(ev.wave).padStart(2, "0")} CLEARED!`;
+                waveClearSummary.textContent = `All segments & eggs destroyed! Wave Bonus: +${ev.bonus} pts. Next wave introduces new colors & faster speed!`;
+                announcer.textContent = `Wave ${ev.wave} cleared!`;
+              }
               break;
             case "game_over":
-              saveHighScore(engine.highScore);
+              if (activeMode === "solo") {
+                saveHighScore(engine.highScore);
+                releaseMouseLock();
+                gameOverSummary.textContent = `Reached Wave ${ev.wave} • Final Score: ${ev.score} • High Score: ${ev.highScore}`;
+                announcer.textContent = `Game Over. Final score ${ev.score}.`;
+              }
+              break;
+            case "duel_round_over":
+            case "duel_match_over":
+            case "elim_champion":
               releaseMouseLock();
-              gameOverSummary.textContent = `Reached Wave ${ev.wave} • Final Score: ${ev.score} • High Score: ${ev.highScore}`;
-              announcer.textContent = `Game Over. Final score ${ev.score}.`;
+              break;
+            case "elim_first_finish":
+              spawnPopup(CONFIG.WIDTH / 2, 120, `${ev.winnerName} FINISHED FIRST!`, "#39ff14");
+              break;
+            case "elim_player_out":
+              spawnPopup(CONFIG.WIDTH / 2, 150, `${ev.playerName} ELIMINATED!`, "#ff1744");
               break;
             default:
               break;
@@ -1545,56 +2919,105 @@
         }
       }
 
+      function handleEngineEvents() {
+        if (activeMode === "solo") {
+          processGameEvents(engine.drainEvents());
+        } else if (activeMode === "duel") {
+          processGameEvents(duelEngine.drainEvents());
+        } else if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          if (hp) processGameEvents(hp.engine.drainEvents());
+          for (const p of elimController.players) {
+            if (!p.isHuman) p.engine.drainEvents();
+          }
+          processGameEvents(elimController.drainEvents());
+        }
+      }
+
+      function startActiveMode() {
+        if (activeMode === "solo") {
+          engine.startNewGame();
+        } else if (activeMode === "duel") {
+          duelEngine.startMatch(duelEngine.p2Control);
+        } else if (activeMode === "elim") {
+          elimController.startMatch();
+        }
+        lastHudState = "";
+        syncHudAndOverlays();
+      }
+
       // Keyboard Controls
       window.addEventListener("keydown", (e) => {
+        if (modalDocs && !modalDocs.classList.contains("hidden")) {
+          if (e.key === "Escape") closeDocsModal();
+          return;
+        }
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
           e.preventDefault();
         }
         const k = e.key.toLowerCase();
-        if (e.key === "ArrowLeft" || k === "a") {
-          keys.left = true;
-          pointerActiveX = null;
+        const localDuel = activeMode === "duel" && duelEngine.p2Control === "local";
+
+        if (localDuel) {
+          if (k === "a") { keys.left = true; pointerActiveX = null; }
+          if (k === "d") { keys.right = true; pointerActiveX = null; }
+          if (e.key === "ArrowLeft") keys.p2Left = true;
+          if (e.key === "ArrowRight") keys.p2Right = true;
+          if (e.key === "ArrowUp") keys.p2Fire = true;
+        } else {
+          if (e.key === "ArrowLeft" || k === "a") { keys.left = true; pointerActiveX = null; }
+          if (e.key === "ArrowRight" || k === "d") { keys.right = true; pointerActiveX = null; }
         }
-        if (e.key === "ArrowRight" || k === "d") {
-          keys.right = true;
-          pointerActiveX = null;
-        }
-        if (e.key === " " || e.key === "ArrowUp" || k === "w") {
-          if (engine.status === "title" || engine.status === "game_over") {
-            engine.startNewGame();
-            syncHudAndOverlays();
-          } else if (engine.status === "wave_clear") {
-            engine.nextWave();
-            syncHudAndOverlays();
-          } else if (engine.status === "playing") {
-            keys.fire = true;
+
+        if (e.key === " " || (!localDuel && e.key === "ArrowUp") || k === "w") {
+          if (activeMode === "solo") {
+            if (engine.status === "title" || engine.status === "game_over") {
+              startActiveMode();
+            } else if (engine.status === "wave_clear") {
+              engine.nextWave();
+              syncHudAndOverlays();
+            } else if (engine.status === "playing") {
+              keys.fire = true;
+            }
+          } else if (activeMode === "duel") {
+            if (duelEngine.status === "title" || duelEngine.status === "match_over") {
+              startActiveMode();
+            } else if (duelEngine.status === "round_over") {
+              duelEngine.nextRound();
+              syncHudAndOverlays();
+            } else if (duelEngine.status === "playing") {
+              keys.fire = true;
+            }
+          } else if (activeMode === "elim") {
+            if (elimController.status === "title" || elimController.status === "match_over") {
+              startActiveMode();
+            } else if (isActiveModePlaying()) {
+              keys.fire = true;
+            }
           }
         }
         if (k === "p" || e.key === "Escape") {
           if (e.key === "Escape" && isPointerLocked) {
             releaseMouseLock();
-          } else {
+          } else if (activeMode === "solo") {
             engine.togglePause();
             if (engine.status === "paused") releaseMouseLock();
             syncHudAndOverlays();
           }
         }
-        if (k === "m") {
-          toggleSound();
-        }
-        if (k === "c") {
-          toggleCrt();
-        }
-        if (k === "v") {
-          applyVersion(activeVersion === "vector" ? "neon" : "vector");
-        }
+        if (k === "m") toggleSound();
+        if (k === "c") toggleCrt();
+        if (k === "v") applyVersion(activeVersion === "vector" ? "neon" : "vector");
       });
 
       window.addEventListener("keyup", (e) => {
         const k = e.key.toLowerCase();
-        if (e.key === "ArrowLeft" || k === "a") keys.left = false;
-        if (e.key === "ArrowRight" || k === "d") keys.right = false;
-        if (e.key === " " || e.key === "ArrowUp" || k === "w") keys.fire = false;
+        if (e.key === "ArrowLeft") { keys.left = false; keys.p2Left = false; }
+        if (e.key === "ArrowRight") { keys.right = false; keys.p2Right = false; }
+        if (k === "a") keys.left = false;
+        if (k === "d") keys.right = false;
+        if (e.key === "ArrowUp") { keys.fire = false; keys.p2Fire = false; }
+        if (e.key === " " || k === "w") keys.fire = false;
       });
 
       // Mouse / Touch Pointer Controls + Pointer Lock Confinement
@@ -1610,7 +3033,7 @@
       }
 
       function requestMouseLock() {
-        if (engine.status !== "playing") return false;
+        if (!isActiveModePlaying()) return false;
         if (!canvas || typeof canvas.requestPointerLock !== "function") return false;
         if (document.pointerLockElement === canvas) return true;
         try {
@@ -1634,11 +3057,18 @@
       }
 
       function handleLockedMouseDelta(movementX) {
-        if (engine.status !== "playing") return;
+        if (!isActiveModePlaying()) return;
         const rect = canvas.getBoundingClientRect();
         const scale = rect.width > 0 ? CONFIG.WIDTH / rect.width : 1;
         pointerActiveX = null;
-        engine.setPaddleX(engine.paddle.x + movementX * scale);
+        if (activeMode === "solo") {
+          engine.setPaddleX(engine.paddle.x + movementX * scale);
+        } else if (activeMode === "duel") {
+          duelEngine.setPaddleX(1, duelEngine.players[1].x + movementX * scale);
+        } else if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          if (hp) hp.engine.setPaddleX(hp.engine.paddle.x + movementX * scale);
+        }
       }
 
       if (typeof document.addEventListener === "function") {
@@ -1649,7 +3079,7 @@
           }
         });
         document.addEventListener("mousemove", (e) => {
-          if (engine.status === "playing" && isPointerLocked) {
+          if (isActiveModePlaying() && isPointerLocked) {
             handleLockedMouseDelta(e.movementX || 0);
           }
         });
@@ -1668,14 +3098,14 @@
       }
 
       canvas.addEventListener("pointermove", (e) => {
-        if (engine.status !== "playing") return;
+        if (!isActiveModePlaying()) return;
         if (!isPointerLocked) {
           pointerActiveX = canvasXFromEvent(e);
         }
       });
 
       canvas.addEventListener("pointerdown", (e) => {
-        if (engine.status !== "playing") return;
+        if (!isActiveModePlaying()) return;
         if (e.pointerType !== "touch" && !isPointerLocked) {
           pointerActiveX = canvasXFromEvent(e);
           requestMouseLock();
@@ -1687,7 +3117,7 @@
         btnLockStatus.addEventListener("click", () => {
           if (isPointerLocked) {
             releaseMouseLock();
-          } else if (engine.status === "playing") {
+          } else if (isActiveModePlaying()) {
             requestMouseLock();
           }
         });
@@ -1695,27 +3125,27 @@
 
       // UI Buttons
       btnStart.addEventListener("click", () => {
-        engine.startNewGame();
-        syncHudAndOverlays();
+        startActiveMode();
         requestMouseLock();
       });
 
       btnNextWave.addEventListener("click", () => {
-        engine.nextWave();
+        if (activeMode === "solo") engine.nextWave();
+        else if (activeMode === "duel") duelEngine.nextRound();
+        lastHudState = "";
         syncHudAndOverlays();
         requestMouseLock();
       });
 
       btnRestart.addEventListener("click", () => {
-        engine.startNewGame();
-        syncHudAndOverlays();
+        startActiveMode();
         requestMouseLock();
       });
 
       btnResume.addEventListener("click", () => {
-        engine.togglePause();
+        if (activeMode === "solo") engine.togglePause();
         syncHudAndOverlays();
-        if (engine.status === "playing") requestMouseLock();
+        if (isActiveModePlaying()) requestMouseLock();
       });
 
       function toggleSound() {
@@ -1793,19 +3223,24 @@
         ctx.restore();
       }
 
-      function drawCentipedes(time) {
-        for (const centi of engine.centipedes) {
+      function drawCentipedes(time, list = engine.centipedes) {
+        for (const centi of list) {
+          const pal = centi.palette || WAVE_PALETTES[0];
           // Draw tail-to-head so the head renders crisp on top
           for (let i = centi.segments.length - 1; i >= 0; i--) {
             const seg = centi.segments[i];
             const isHead = i === 0;
             const wiggle = Math.sin(time * 16 + i * 1.1) * 3.5;
+            const isRainbow = seg.powerup === "firepower";
+            const isWhite = seg.powerup === "vaporize";
+            const rainbowHue = Math.floor((time * 420 + i * 45) % 360);
+            const whiteFlash = Math.sin(time * 24) > 0;
 
             ctx.save();
             ctx.translate(seg.x, seg.y);
 
             // Scurrying neon legs
-            ctx.strokeStyle = isHead ? "#ffbe0b" : "#00f5ff";
+            ctx.strokeStyle = isRainbow ? `hsl(${rainbowHue},100%,65%)` : isWhite ? "#ffffff" : (isHead ? "#ffbe0b" : "#00f5ff");
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(-4, -CONFIG.SEG_RADIUS + 1);
@@ -1818,21 +3253,46 @@
             ctx.lineTo(4 + wiggle, CONFIG.SEG_RADIUS + 4);
             ctx.stroke();
 
-            // Glowing body segment
-            ctx.shadowColor = isHead ? "#aaff00" : "#39ff14";
-            ctx.shadowBlur = isHead ? 14 : 9;
-            ctx.fillStyle = isHead ? "#7dff2b" : (i % 2 === 0 ? "#39ff14" : "#1ed760");
+            // Glowing body segment (per-level color, Rainbow flashing, or Flashing White)
+            let fillCol = isHead ? pal.head : (i % 2 === 0 ? pal.body : pal.alt);
+            let glowCol = isHead ? pal.head : pal.body;
+            if (isRainbow) {
+              fillCol = `hsl(${rainbowHue}, 100%, 58%)`;
+              glowCol = fillCol;
+            } else if (isWhite) {
+              fillCol = whiteFlash ? "#ffffff" : "#b8ecff";
+              glowCol = "#ffffff";
+            }
+
+            ctx.shadowColor = glowCol;
+            ctx.shadowBlur = (isHead || isRainbow || isWhite) ? 16 : 9;
+            ctx.fillStyle = fillCol;
             ctx.beginPath();
             ctx.arc(0, 0, CONFIG.SEG_RADIUS, 0, Math.PI * 2);
             ctx.fill();
 
-            // Inner highlight ring
+            // Inner highlight ring or powerup glyph
             ctx.shadowBlur = 0;
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(0, 0, CONFIG.SEG_RADIUS - 3, 0, Math.PI * 2);
-            ctx.stroke();
+            if (isWhite) {
+              ctx.strokeStyle = whiteFlash ? "#00f5ff" : "#ffffff";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+              ctx.moveTo(0, -5); ctx.lineTo(0, 5);
+              ctx.stroke();
+            } else if (isRainbow) {
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(0, 0, CONFIG.SEG_RADIUS - 4, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(0, 0, CONFIG.SEG_RADIUS - 3, 0, Math.PI * 2);
+              ctx.stroke();
+            }
 
             if (isHead) {
               // Arcade eyes facing movement direction
@@ -1862,8 +3322,8 @@
         }
       }
 
-      function drawEggs(time) {
-        for (const egg of engine.eggs) {
+      function drawEggs(time, list = engine.eggs) {
+        for (const egg of list) {
           ctx.save();
           ctx.translate(egg.x, egg.y);
           const pulseScale = 1 + 0.06 * Math.sin(egg.pulse + time * 4);
@@ -1920,34 +3380,41 @@
         }
       }
 
-      function drawBullets() {
+      function drawBullets(list = engine.bullets) {
         ctx.save();
-        ctx.shadowColor = "#00f5ff";
-        ctx.shadowBlur = 12;
-        for (const b of engine.bullets) {
+        for (const b of list) {
+          const col = b.boosted ? "#ffe066" : (b.owner === 2 ? "#ff2ef5" : "#00f5ff");
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 12;
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(b.x - 2, b.y - 8, 4, 14);
-          ctx.fillStyle = "#00f5ff";
+          ctx.fillStyle = col;
           ctx.fillRect(b.x - 3, b.y - 4, 6, 8);
         }
         ctx.restore();
       }
 
-      function drawPaddle() {
-        const p = engine.paddle;
-        const recoilY = p.recoil * 3;
+      function drawPaddle(p = engine.paddle, isTop = false) {
+        const recoilY = (isTop ? -1 : 1) * (p.recoil || 0) * 3;
         const left = p.x - p.width / 2;
         const top = p.y - p.height / 2 + recoilY;
 
         ctx.save();
         // Neon paddle bumper
-        ctx.shadowColor = "#00f5ff";
+        ctx.shadowColor = isTop ? "#ff2ef5" : "#00f5ff";
         ctx.shadowBlur = 16;
         const grad = ctx.createLinearGradient(left, top, left + p.width, top);
-        grad.addColorStop(0, "#ff2ef5");
-        grad.addColorStop(0.2, "#00f5ff");
-        grad.addColorStop(0.8, "#00f5ff");
-        grad.addColorStop(1, "#ff2ef5");
+        if (isTop) {
+          grad.addColorStop(0, "#ffe066");
+          grad.addColorStop(0.2, "#ff2ef5");
+          grad.addColorStop(0.8, "#ff2ef5");
+          grad.addColorStop(1, "#ffe066");
+        } else {
+          grad.addColorStop(0, "#ff2ef5");
+          grad.addColorStop(0.2, "#00f5ff");
+          grad.addColorStop(0.8, "#00f5ff");
+          grad.addColorStop(1, "#ff2ef5");
+        }
         ctx.fillStyle = grad;
 
         ctx.beginPath();
@@ -1956,9 +3423,15 @@
 
         // Center laser turret
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(p.x - 4, top - 7, 8, 9);
-        ctx.fillStyle = "#ffe600";
-        ctx.fillRect(p.x - 2, top - 9, 4, 4);
+        if (isTop) {
+          ctx.fillRect(p.x - 4, top + p.height - 2, 8, 9);
+          ctx.fillStyle = "#ffe600";
+          ctx.fillRect(p.x - 2, top + p.height + 5, 4, 4);
+        } else {
+          ctx.fillRect(p.x - 4, top - 7, 8, 9);
+          ctx.fillStyle = "#ffe600";
+          ctx.fillRect(p.x - 2, top - 9, 4, 4);
+        }
 
         // Inner highlight stripe
         ctx.shadowBlur = 0;
@@ -2128,12 +3601,14 @@
         ctx.restore();
       }
 
-      function drawVectorCentipedes(time) {
-        for (const centi of engine.centipedes) {
+      function drawVectorCentipedes(time, list = engine.centipedes) {
+        for (const centi of list) {
+          const pal = centi.palette || WAVE_PALETTES[0];
           // Draw vector spine link between adjacent segments
           if (centi.segments.length > 1) {
             ctx.save();
-            ctx.strokeStyle = "rgba(56, 214, 255, 0.45)";
+            ctx.strokeStyle = pal.vec;
+            ctx.globalAlpha = 0.45;
             ctx.lineWidth = 1.4;
             ctx.beginPath();
             for (let i = 0; i < centi.segments.length - 1; i++) {
@@ -2152,12 +3627,17 @@
             const seg = centi.segments[i];
             const isHead = i === 0;
             const step = Math.sin(time * 16 + i * 1.15) * 4;
+            const isRainbow = seg.powerup === "firepower";
+            const isWhite = seg.powerup === "vaporize";
+            const rainbowCol = `hsl(${Math.floor((time * 420 + i * 45) % 360)}, 100%, 60%)`;
+            const whiteFlash = Math.sin(time * 24) > 0;
+            const segCol = isRainbow ? rainbowCol : isWhite ? (whiteFlash ? "#ffffff" : "#a8eeff") : (isHead ? pal.vecHead : pal.vec);
 
             ctx.save();
             ctx.translate(seg.x, seg.y);
 
             // Mechanical vector legs (Asteroids / Battlezone line style)
-            ctx.strokeStyle = isHead ? "#ff7af5" : "#38d6ff";
+            ctx.strokeStyle = isHead ? "#ff7af5" : segCol;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(-4, -CONFIG.SEG_RADIUS + 2);
@@ -2171,7 +3651,7 @@
             ctx.stroke();
 
             // Dark translucent fill so gridlines stay clean behind wireframe
-            ctx.fillStyle = "rgba(4, 12, 30, 0.88)";
+            ctx.fillStyle = isWhite && whiteFlash ? "rgba(255, 255, 255, 0.25)" : "rgba(4, 12, 30, 0.88)";
             ctx.beginPath();
             if (isHead) {
               const d = seg.dir;
@@ -2195,7 +3675,7 @@
                 ctx.lineTo(-d * (CONFIG.SEG_RADIUS - 1), CONFIG.SEG_RADIUS * 0.65);
                 ctx.lineTo(d * 3, CONFIG.SEG_RADIUS);
                 ctx.closePath();
-              }, "#5ef2ff", 14, 2.5, 1.1);
+              }, segCol, 14, 2.5, 1.1);
 
               // Glowing hot-magenta vector sensor eyes & swept antennae
               strokeVectorPath(() => {
@@ -2213,13 +3693,20 @@
                 ctx.lineTo(d * 15, 10);
               }, "#ff3ad4", 10, 1.8, 0.8);
             } else {
-              // Hexagonal vector body + directional internal chevron
+              // Hexagonal vector body + powerup glyph or directional chevron
               strokeVectorPath(() => {
                 drawRegularPolygonPath(6, CONFIG.SEG_RADIUS, 0);
-                ctx.moveTo(-seg.dir * 3, -5);
-                ctx.lineTo(seg.dir * 4, 0);
-                ctx.lineTo(-seg.dir * 3, 5);
-              }, "#38d6ff", 11, 2.2, 0.9);
+                if (isWhite) {
+                  ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+                  ctx.moveTo(0, -5); ctx.lineTo(0, 5);
+                } else if (isRainbow) {
+                  drawRegularPolygonPath(4, 5, time * 5);
+                } else {
+                  ctx.moveTo(-seg.dir * 3, -5);
+                  ctx.lineTo(seg.dir * 4, 0);
+                  ctx.lineTo(-seg.dir * 3, 5);
+                }
+              }, segCol, (isRainbow || isWhite) ? 18 : 11, (isRainbow || isWhite) ? 2.6 : 2.2, 1.0);
             }
 
             ctx.restore();
@@ -2227,8 +3714,8 @@
         }
       }
 
-      function drawVectorEggs(time) {
-        for (const egg of engine.eggs) {
+      function drawVectorEggs(time, list = engine.eggs) {
+        for (const egg of list) {
           ctx.save();
           ctx.translate(egg.x, egg.y);
           const rot = time * (egg.cracked ? 2.6 : 1.5) + egg.id;
@@ -2285,27 +3772,29 @@
         }
       }
 
-      function drawVectorBullets() {
-        for (const b of engine.bullets) {
+      function drawVectorBullets(list = engine.bullets) {
+        for (const b of list) {
+          const col = b.boosted ? "#ffe066" : (b.owner === 2 ? "#ff3ad4" : "#5ef2ff");
+          const dir = b.vy > 0 ? 1 : -1;
           strokeVectorPath(() => {
-            ctx.moveTo(b.x, b.y - 10);
-            ctx.lineTo(b.x, b.y + 6);
-            ctx.moveTo(b.x - 3, b.y - 4);
-            ctx.lineTo(b.x, b.y - 10);
-            ctx.lineTo(b.x + 3, b.y - 4);
-          }, "#5ef2ff", 12, 2.2, 1.2);
+            ctx.moveTo(b.x, b.y + dir * 10);
+            ctx.lineTo(b.x, b.y - dir * 6);
+            ctx.moveTo(b.x - 3, b.y + dir * 4);
+            ctx.lineTo(b.x, b.y + dir * 10);
+            ctx.lineTo(b.x + 3, b.y + dir * 4);
+          }, col, 12, 2.2, 1.2);
         }
       }
 
-      function drawVectorPaddle() {
-        const p = engine.paddle;
-        const recoilY = p.recoil * 3;
+      function drawVectorPaddle(p = engine.paddle, isTop = false) {
+        const recoilY = (isTop ? -1 : 1) * (p.recoil || 0) * 3;
         const hw = p.width / 2;
         const hh = p.height / 2;
         const cy = p.y + recoilY;
 
         ctx.save();
         ctx.translate(p.x, cy);
+        if (isTop) ctx.scale(1, -1);
 
         // Dark hull interior mask
         ctx.fillStyle = "rgba(4, 12, 30, 0.9)";
@@ -2316,6 +3805,9 @@
         ctx.lineTo(hw, hh);
         ctx.closePath();
         ctx.fill();
+
+        const hullCol = isTop ? "#ff3ad4" : "#38d6ff";
+        const accentCol = isTop ? "#ffe066" : "#ff3ad4";
 
         // Angular Tank Command / Asteroids vector bumper hull
         strokeVectorPath(() => {
@@ -2329,9 +3821,9 @@
           ctx.lineTo(-hw + 24, -hh);
           ctx.moveTo(hw - 18, hh);
           ctx.lineTo(hw - 24, -hh);
-        }, "#38d6ff", 14, 2.4, 1.1);
+        }, hullCol, 14, 2.4, 1.1);
 
-        // Asteroids-style triangular nose cannon turret + magenta wing accents
+        // Asteroids-style triangular nose cannon turret + wing accents
         strokeVectorPath(() => {
           ctx.moveTo(0, -hh - 11);
           ctx.lineTo(-7, -hh);
@@ -2341,7 +3833,7 @@
           ctx.lineTo(-hw + 12, 0);
           ctx.moveTo(hw - 4, 0);
           ctx.lineTo(hw - 12, 0);
-        }, "#ff3ad4", 12, 2.1, 1.0);
+        }, accentCol, 12, 2.1, 1.0);
 
         ctx.restore();
       }
@@ -2384,6 +3876,79 @@
         }
       }
 
+      function renderElimSidebar() {
+        if (activeMode !== "elim" || elimController.players.length === 0) return;
+        const rivals = elimController.players.filter((p) => !p.isHuman);
+        rivals.forEach((rival, idx) => {
+          const card = document.getElementById(`rivalCard${idx}`);
+          const nameEl = document.getElementById(`rivalName${idx}`);
+          const stateEl = document.getElementById(`rivalState${idx}`);
+          const mini = document.getElementById(`rivalCanvas${idx}`);
+          if (!card || !mini) return;
+
+          card.classList.toggle("eliminated", rival.eliminated);
+          card.classList.toggle("cleared", rival.finishedWave && !rival.eliminated);
+          if (nameEl) nameEl.textContent = rival.name;
+          if (stateEl) {
+            if (rival.eliminated) stateEl.textContent = "OUT";
+            else if (elimController.phase === "finals") stateEl.textContent = `WINS: ${rival.finalsWins}`;
+            else if (rival.finishedWave) stateEl.textContent = "CLEARED!";
+            else stateEl.textContent = `♥${rival.engine.lives}`;
+          }
+
+          const mctx = mini.getContext("2d");
+          if (!mctx) return;
+          const mw = mini.width, mh = mini.height;
+          mctx.fillStyle = "#030614";
+          mctx.fillRect(0, 0, mw, mh);
+
+          const sx = mw / CONFIG.WIDTH, sy = mh / CONFIG.HEIGHT;
+          const eng = rival.engine;
+          // Centipede segments
+          for (const c of eng.centipedes) {
+            mctx.fillStyle = (c.palette && c.palette.vec) || "#38d6ff";
+            for (const s of c.segments) {
+              mctx.fillRect(s.x * sx - 2, s.y * sy - 2, 4, 4);
+            }
+          }
+          // Eggs
+          for (const e of eng.eggs) {
+            mctx.fillStyle = e.cracked ? "#ff4d00" : "#ff3ad4";
+            mctx.fillRect(e.x * sx - 2, e.y * sy - 2, 4, 4);
+          }
+          // Paddle
+          mctx.fillStyle = "#00f5ff";
+          mctx.fillRect((eng.paddle.x - eng.paddle.width / 2) * sx, eng.paddle.y * sy - 2, eng.paddle.width * sx, 4);
+
+          if (rival.eliminated) {
+            mctx.fillStyle = "rgba(255, 23, 68, 0.25)";
+            mctx.fillRect(0, 0, mw, mh);
+          }
+        });
+      }
+
+      function renderCanvasBanner(text, subtext, color = "#38d6ff") {
+        ctx.save();
+        ctx.fillStyle = "rgba(4, 6, 20, 0.84)";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(60, 290, CONFIG.WIDTH - 120, 118, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = '900 22px "Courier New", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText(text, CONFIG.WIDTH / 2, 336);
+        if (subtext) {
+          ctx.fillStyle = "#dbe4ff";
+          ctx.font = 'bold 14px "Courier New", monospace';
+          ctx.fillText(subtext, CONFIG.WIDTH / 2, 372);
+        }
+        ctx.restore();
+      }
+
       function render(time) {
         ctx.save();
         if (screenShake > 0) {
@@ -2392,24 +3957,99 @@
           ctx.translate(sx, sy);
         }
 
-        if (activeVersion === "vector") {
-          drawVectorBackground(time);
-          drawVectorCentipedes(time);
-          drawVectorEggs(time);
-          drawVectorBullets();
-          if (engine.status !== "title") {
-            drawVectorPaddle();
+        const isVec = activeVersion === "vector";
+        if (isVec) drawVectorBackground(time);
+        else drawBackground(time);
+
+        if (activeMode === "solo") {
+          if (isVec) {
+            drawVectorCentipedes(time, engine.centipedes);
+            drawVectorEggs(time, engine.eggs);
+            drawVectorBullets(engine.bullets);
+            if (engine.status !== "title") drawVectorPaddle(engine.paddle, false);
+            drawVectorFx();
+          } else {
+            drawCentipedes(time, engine.centipedes);
+            drawEggs(time, engine.eggs);
+            drawBullets(engine.bullets);
+            if (engine.status !== "title") drawPaddle(engine.paddle, false);
+            drawFx();
           }
-          drawVectorFx();
-        } else {
-          drawBackground(time);
-          drawCentipedes(time);
-          drawEggs(time);
-          drawBullets();
-          if (engine.status !== "title") {
-            drawPaddle();
+        } else if (activeMode === "duel") {
+          // Center court divider + P2 top breach line
+          ctx.save();
+          ctx.setLineDash([8, 10]);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, CONFIG.HEIGHT / 2);
+          ctx.lineTo(CONFIG.WIDTH, CONFIG.HEIGHT / 2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 46, 245, 0.45)";
+          ctx.beginPath();
+          ctx.moveTo(0, 61);
+          ctx.lineTo(CONFIG.WIDTH, 61);
+          ctx.stroke();
+          ctx.restore();
+
+          if (isVec) {
+            drawVectorCentipedes(time, duelEngine.centipedes);
+            drawVectorEggs(time, duelEngine.eggs);
+            drawVectorBullets(duelEngine.bullets);
+            if (duelEngine.status !== "title") {
+              drawVectorPaddle(duelEngine.players[1], false);
+              drawVectorPaddle(duelEngine.players[2], true);
+            }
+            drawVectorFx();
+          } else {
+            drawCentipedes(time, duelEngine.centipedes);
+            drawEggs(time, duelEngine.eggs);
+            drawBullets(duelEngine.bullets);
+            if (duelEngine.status !== "title") {
+              drawPaddle(duelEngine.players[1], false);
+              drawPaddle(duelEngine.players[2], true);
+            }
+            drawFx();
           }
-          drawFx();
+
+          // P2 top lives indicator inside canvas
+          if (duelEngine.status === "playing") {
+            ctx.fillStyle = "#ff8df0";
+            ctx.font = 'bold 12px "Courier New", monospace';
+            ctx.textAlign = "left";
+            ctx.fillText(`P2 LIVES: ${"♥".repeat(duelEngine.players[2].lives)}`, 14, 19);
+          }
+        } else if (activeMode === "elim") {
+          const hp = elimController.getHumanPlayer();
+          const eng = hp ? hp.engine : engine;
+          if (isVec) {
+            drawVectorCentipedes(time, eng.centipedes);
+            drawVectorEggs(time, eng.eggs);
+            drawVectorBullets(eng.bullets);
+            if (elimController.status !== "title") drawVectorPaddle(eng.paddle, false);
+            drawVectorFx();
+          } else {
+            drawCentipedes(time, eng.centipedes);
+            drawEggs(time, eng.eggs);
+            drawBullets(eng.bullets);
+            if (elimController.status !== "title") drawPaddle(eng.paddle, false);
+            drawFx();
+          }
+
+          if (elimController.status === "playing" && hp && hp.finishedWave) {
+            renderCanvasBanner(
+              "WAVE CLEARED! INCOMING SENT!",
+              "Waiting for other players to finish before next wave...",
+              "#39ff14"
+            );
+          } else if (elimController.status === "intermission") {
+            renderCanvasBanner(
+              elimController.phase === "finals" ? "FINALS — BEST 2 OF 3!" : `${elimController.lastEliminated || "RIVAL"} ELIMINATED!`,
+              `All survivors starting Wave ${elimController.wave + 1} together in ${Math.ceil(elimController.intermissionTimer)}s...`,
+              "#ffe066"
+            );
+          }
+          renderElimSidebar();
         }
 
         ctx.restore();
@@ -2425,11 +4065,28 @@
         const shouldFire = keys.fire || pointerFireQueued;
         pointerFireQueued = false;
 
-        engine.step(dt, {
-          paddleDir,
-          pointerX: pointerActiveX !== null ? pointerActiveX : undefined,
-          fire: shouldFire
-        });
+        if (activeMode === "solo") {
+          engine.step(dt, {
+            paddleDir,
+            pointerX: pointerActiveX !== null ? pointerActiveX : undefined,
+            fire: shouldFire
+          });
+        } else if (activeMode === "duel") {
+          const p2Dir = (keys.p2Right ? 1 : 0) - (keys.p2Left ? 1 : 0);
+          duelEngine.step(dt, {
+            p1Dir: paddleDir,
+            p1X: pointerActiveX !== null ? pointerActiveX : undefined,
+            p1Fire: shouldFire,
+            p2Dir,
+            p2Fire: keys.p2Fire
+          });
+        } else if (activeMode === "elim") {
+          elimController.step(dt, {
+            paddleDir,
+            pointerX: pointerActiveX !== null ? pointerActiveX : undefined,
+            fire: shouldFire
+          });
+        }
 
         handleEngineEvents();
         updateFx(dt);
